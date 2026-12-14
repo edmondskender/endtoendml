@@ -1,6 +1,7 @@
 """Daten der HaGRID-Stichprobe einlesen."""
 
 import json
+import random
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -34,3 +35,25 @@ def collect_samples(data_dir: Path) -> list[Sample]:
                 )
             )
     return samples
+
+
+def split_by_user(samples: list[Sample], seed: int = 42) -> dict[str, list[Sample]]:
+    """Teilt nach Personen in 70 % train, 15 % val, 15 % test."""
+    users = sorted({sample.user_id for sample in samples})
+    random.Random(seed).shuffle(users)
+
+    train_end = int(0.70 * len(users))
+    val_end = int(0.85 * len(users))
+    split_of_user = {}
+    for index, user in enumerate(users):
+        if index < train_end:
+            split_of_user[user] = "train"
+        elif index < val_end:
+            split_of_user[user] = "val"
+        else:
+            split_of_user[user] = "test"
+
+    splits = {"train": [], "val": [], "test": []}
+    for sample in samples:
+        splits[split_of_user[sample.user_id]].append(sample)
+    return splits
