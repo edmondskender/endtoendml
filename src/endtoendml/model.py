@@ -1,5 +1,8 @@
 from torch import nn
 from torchvision.models import ResNet18_Weights
+from torchvision.models.detection import FasterRCNN
+from torchvision.models.detection.rpn import AnchorGenerator
+from torchvision.ops import MultiScaleRoIAlign
 
 
 class BasicBlock(nn.Module):
@@ -90,3 +93,28 @@ def load_imagenet_weights(model: ResNet18) -> None:
     del state["fc.weight"]
     del state["fc.bias"]
     model.load_state_dict(state)
+
+
+def build_detector(num_classes: int = 8, pretrained: bool = True) -> FasterRCNN:
+    """Faster R-CNN mit dem eigenen ResNet-18 als Backbone."""
+    backbone = ResNet18()
+    if pretrained:
+        load_imagenet_weights(backbone)
+
+    # Größen und Formen (Höhe/Breite) passend zu den Händen in den Trainingsdaten
+    anchor_generator = AnchorGenerator(
+        sizes=((24, 48, 96, 160),),
+        aspect_ratios=((1.0, 1.5, 2.0),),
+    )
+    # "0" ist der Name der einzigen Merkmalskarte
+    roi_pooler = MultiScaleRoIAlign(
+        featmap_names=["0"], output_size=7, sampling_ratio=2
+    )
+
+    return FasterRCNN(
+        backbone,
+        num_classes=num_classes,
+        rpn_anchor_generator=anchor_generator,
+        box_roi_pool=roi_pooler,
+        min_size=384,
+    )
