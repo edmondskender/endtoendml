@@ -1,4 +1,5 @@
 from torch import nn
+from torchvision.models import ResNet18_Weights
 
 
 class BasicBlock(nn.Module):
@@ -80,3 +81,12 @@ class ResNet18(nn.Module):
         x = self.layer3(x)
         x = self.layer4(x)
         return x
+
+
+def load_imagenet_weights(model: ResNet18) -> None:
+    """Lädt die ImageNet-Gewichte von torchvision in das eigene ResNet-18."""
+    state = ResNet18_Weights.IMAGENET1K_V1.get_state_dict(check_hash=True)
+    # fc ist der Klassifikator für 1000 Klassen, den das Backbone nicht hat
+    del state["fc.weight"]
+    del state["fc.bias"]
+    model.load_state_dict(state)
