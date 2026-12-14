@@ -1,0 +1,18 @@
+# Daten
+/data/
+
+# Modellgewichte
+*.pt
+*.pth
+*.onnx
+
+# MLflow
+/mlruns/
+mlflow.db
+
+# Zugangsdaten
+.env
+
+# Python
+.venv/
+__pycache__/
