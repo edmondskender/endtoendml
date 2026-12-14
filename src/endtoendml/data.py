@@ -1,5 +1,6 @@
 """Daten der HaGRID-Stichprobe einlesen."""
 
+import hashlib
 import json
 import random
 from dataclasses import dataclass
@@ -71,3 +72,19 @@ def to_pixel_boxes(
         y2 = (y + h) * height
         result.append([x1, y1, x2, y2])
     return result
+
+
+def fingerprint(samples: list[Sample]) -> str:
+    """SHA-256 über Bildinhalte und Annotationen, unabhängig von der Reihenfolge."""
+    digest = hashlib.sha256()
+    for sample in sorted(samples, key=lambda s: s.image_path.name):
+        image_hash = hashlib.sha256(sample.image_path.read_bytes()).hexdigest()
+        entry = [
+            sample.image_path.name,
+            image_hash,
+            sample.boxes,
+            sample.labels,
+            sample.user_id,
+        ]
+        digest.update(json.dumps(entry).encode() + b"\n")
+    return digest.hexdigest()
