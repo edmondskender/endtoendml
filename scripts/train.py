@@ -9,7 +9,9 @@ from pathlib import Path
 
 import mlflow
 import torch
+from torch import nn
 from torch.utils.data import DataLoader
+from torchmetrics.detection import MeanAveragePrecision
 
 from endtoendml.data import collect_samples, fingerprint, split_by_user
 from endtoendml.dataset import CLASSES, GestureDataset
@@ -38,6 +40,40 @@ def collate(batch):
     return list(images), list(targets)
 
 
+def to_device(images, targets, device):
+    images = [image.to(device) for image in images]
+    targets = [{k: v.to(device) for k, v in t.items()} for t in targets]
+    return images, targets
+
+
+@torch.no_grad()
+def validate(model, loader, device) -> dict[str, float]:
+    """Losses und mAP auf den Validierungsbildern, ohne etwas zu lernen."""
+    metric = MeanAveragePrecision(box_format="xyxy")
+    loss_sum = 0.0
+    for images, targets in loader:
+        images, targets = to_device(images, targets, device)
+
+        # Losses gibt der Detektor nur im Trainingsmodus zurück. BatchNorm muss
+        # dabei auf eval stehen, sonst lernt sie aus den Validierungsbildern mit.
+        model.train()
+        for module in model.modules():
+            if isinstance(module, nn.BatchNorm2d):
+                module.eval()
+        loss_sum += sum(model(images, targets).values()).item()
+
+        # Vorhersagen für die mAP
+        model.eval()
+        metric.update(model(images), targets)
+
+    result = metric.compute()
+    return {
+        "val_loss": loss_sum / len(loader),
+        "val_map": result["map"].item(),
+        "val_map_50": result["map_50"].item(),
+    }
+
+
 def setup_mlflow(experiment: str) -> None:
     mlflow.set_tracking_uri(f"sqlite:///{ROOT / 'mlflow.db'}")
     if mlflow.get_experiment_by_name(experiment) is None:
@@ -55,7 +91,8 @@ def main() -> None:
     torch.manual_seed(args.seed)
 
     # 2. + 3. Daten laden, aufteilen, Fingerabdruck prüfen
-    train_samples = split_by_user(collect_samples(DATA_DIR))["train"]
+    splits = split_by_user(collect_samples(DATA_DIR))
+    train_samples, val_samples = splits["train"], splits["val"]
     data_hash = fingerprint(train_samples)
     if data_hash != EXPECTED_DATA_HASH:
         raise SystemExit(
@@ -65,12 +102,21 @@ def main() -> None:
         )
     if args.limit:
         train_samples = random.sample(train_samples, args.limit)
+        val_samples = random.sample(val_samples, min(args.limit, len(val_samples)))
+    # ein Probelauf darf das echte Modell nicht überschreiben
+    model_path = MODEL_PATH.with_name("probelauf.pt") if args.limit else MODEL_PATH
 
     # 4. DataLoader
     loader = DataLoader(
         GestureDataset(train_samples),
         batch_size=args.batch_size,
         shuffle=True,
+        num_workers=8,
+        collate_fn=collate,
+    )
+    val_loader = DataLoader(
+        GestureDataset(val_samples),
+        batch_size=args.batch_size,
         num_workers=8,
         collate_fn=collate,
     )
@@ -100,18 +146,19 @@ def main() -> None:
                 **vars(args),
                 "data_hash": data_hash,
                 "train_images": len(train_samples),
+                "val_images": len(val_samples),
             }
         )
 
         # 7. Trainingsschleife
-        MODEL_PATH.parent.mkdir(exist_ok=True)
+        model_path.parent.mkdir(exist_ok=True)
+        best_map_50 = -1.0
         for epoch in range(1, args.epochs + 1):
             model.train()
             start = time.time()
             sums = {}
             for images, targets in loader:
-                images = [image.to(device) for image in images]
-                targets = [{k: v.to(device) for k, v in t.items()} for t in targets]
+                images, targets = to_device(images, targets, device)
 
                 losses = model(images, targets)  # Dictionary mit vier Losses
                 loss = sum(losses.values())
@@ -127,15 +174,24 @@ def main() -> None:
                     sums[name] = sums.get(name, 0.0) + value.item()
 
             means = {name: value / len(loader) for name, value in sums.items()}
-            mlflow.log_metrics(means, step=epoch)
+            val = validate(model, val_loader, device)
+            mlflow.log_metrics(means | val, step=epoch)
             seconds = time.time() - start
-            print(f"Epoche {epoch}: loss {means['loss']:.3f} ({seconds:.0f} s)")
+            print(
+                f"Epoche {epoch}: loss {means['loss']:.3f} | "
+                f"val_loss {val['val_loss']:.3f} | "
+                f"mAP@0.5 {val['val_map_50']:.3f} | "
+                f"mAP {val['val_map']:.3f} ({seconds:.0f} s)"
+            )
 
-            # nach jeder Epoche speichern, damit ein Abbruch nicht alles kostet
-            torch.save(model.state_dict(), MODEL_PATH)
+            # nur die beste Epoche behalten
+            if val["val_map_50"] > best_map_50:
+                best_map_50 = val["val_map_50"]
+                torch.save(model.state_dict(), model_path)
+                mlflow.log_metrics({"best_epoch": epoch, "best_map_50": best_map_50})
 
-        # 8. Modell zum Run legen
-        mlflow.log_artifact(str(MODEL_PATH))
+        # 8. Bestes Modell zum Run legen
+        mlflow.log_artifact(str(model_path))
 
 
 if __name__ == "__main__":
