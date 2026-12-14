@@ -15,6 +15,11 @@ dort Schritte klein halten und Begriffe kurz erklären.
 - Nach jedem Teilproblem kurz zeigen, was fertig ist und wie man es prüft.
 - `sudo`-Befehle nicht selbst ausführen, sondern dem Nutzer geben.
 - Konten (Azure, GitHub, Hugging Face) legt der Nutzer selbst an.
+- Zu Beginn `STATUS.md` lesen und am Ende eines Arbeitstags aktualisieren.
+- Der Nutzer will lernen: zuerst erklären, was und warum, in kleinen Schritten
+  und ohne zu viel auf einmal. Befehle, Commits und Code macht er selbst, außer
+  er überlässt sie ausdrücklich.
+- Editor ist VS Code.
 
 ## Technik
 
