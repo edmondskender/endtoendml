@@ -44,3 +44,39 @@ class BasicBlock(nn.Module):
 
         out += identity
         return self.relu(out)
+
+
+def make_layer(in_channels: int, out_channels: int, stride: int) -> nn.Sequential:
+    return nn.Sequential(
+        BasicBlock(in_channels, out_channels, stride),
+        BasicBlock(out_channels, out_channels),
+    )
+
+
+class ResNet18(nn.Module):
+    out_channels = 512  # braucht Faster R-CNN später
+
+    def __init__(self):
+        super().__init__()
+        # Stem
+        self.conv1 = nn.Conv2d(3, 64, kernel_size=7, stride=2, padding=3, bias=False)
+        self.bn1 = nn.BatchNorm2d(64)
+        self.relu = nn.ReLU(inplace=True)
+        self.maxpool = nn.MaxPool2d(kernel_size=3, stride=2, padding=1)
+
+        # Stufen
+        self.layer1 = make_layer(64, 64, stride=1)
+        self.layer2 = make_layer(64, 128, stride=2)
+        self.layer3 = make_layer(128, 256, stride=2)
+        self.layer4 = make_layer(256, 512, stride=2)
+
+    def forward(self, x):
+        x = self.conv1(x)
+        x = self.bn1(x)
+        x = self.relu(x)
+        x = self.maxpool(x)
+        x = self.layer1(x)
+        x = self.layer2(x)
+        x = self.layer3(x)
+        x = self.layer4(x)
+        return x
