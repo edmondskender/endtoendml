@@ -47,10 +47,9 @@ Zuletzt aktualisiert: 14.12.2026, abends. Wir sind dem Wochenplan einen Tag vora
 
 ## Offen
 
-- Noch nicht committet: `docs/`, `STATUS.md`, Schriftgröße in `scripts/show_predictions.py`
 - Aufräumen (nur nach Rückfrage löschen): `models/laptop_abgebrochen.pt`,
-  `models/probelauf.pt`; auf dem Server die tmux-Sitzung `mlflow` beenden,
-  wenn sie nicht mehr gebraucht wird
+  `models/probelauf.pt`
+- Auf dem Server läuft nichts mehr von uns (MLflow und Tunnel beendet), VPN getrennt.
 - Cloud-Konto: Azure for Students wurde abgelehnt. Bis Sa 19.12. entscheiden:
   Azure Pay-as-you-go (Plan bleibt) oder Google Cloud Run. Beide brauchen eine Karte.
 - README (mit HaGRID-Nennung und Link) und `LICENSE` fehlen noch.
