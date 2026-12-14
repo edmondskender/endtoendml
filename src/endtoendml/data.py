@@ -57,3 +57,17 @@ def split_by_user(samples: list[Sample], seed: int = 42) -> dict[str, list[Sampl
     for sample in samples:
         splits[split_of_user[sample.user_id]].append(sample)
     return splits
+
+
+def to_pixel_boxes(
+    boxes: list[list[float]], width: int, height: int
+) -> list[list[float]]:
+    """[x, y, Breite, Höhe] in Anteilen → [x1, y1, x2, y2] in Pixeln."""
+    result = []
+    for x, y, w, h in boxes:
+        x1 = x * width
+        y1 = y * height
+        x2 = (x + w) * width
+        y2 = (y + h) * height
+        result.append([x1, y1, x2, y2])
+    return result
