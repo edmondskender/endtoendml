@@ -20,6 +20,8 @@ OUT_PATH = ROOT / "data" / "predictions.png"
 
 TRUTH_COLOR = "lime"
 PRED_COLOR = "orange"
+# ohne Schriftdatei ignoriert torchvision die Schriftgröße und schreibt winzig
+FONT = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
 
 
 def parse_args() -> argparse.Namespace:
@@ -69,7 +71,8 @@ def main() -> None:
             labels=labels,
             colors=PRED_COLOR,
             width=3,
-            font_size=20,
+            font=str(FONT) if FONT.exists() else None,
+            font_size=22,
         )
         # alle Kacheln gleich groß, damit sie ins Raster passen
         tiles.append(resize(canvas, [384, 384]))
