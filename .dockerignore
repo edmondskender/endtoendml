@@ -1,0 +1,8 @@
+# erst alles ausschließen, dann nur erlauben, was ins Image gehört
+*
+!pyproject.toml
+!uv.lock
+!src/
+!web/
+!models/champion/model.onnx
+**/__pycache__/
