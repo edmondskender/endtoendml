@@ -8,7 +8,16 @@ COPY pyproject.toml uv.lock ./
 # nur die Pakete der API, ohne "dev" und "train"
 RUN uv sync --frozen --no-default-groups --no-install-project
 
-# Stufe 2: das fertige Image
+# Stufe 2: Webseite bauen. Node und node_modules kommen nicht ins fertige Image.
+FROM node:26-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+# installiert genau die Versionen aus package-lock.json
+RUN npm ci
+COPY web/ ./
+RUN npm run build
+
+# Stufe 3: das fertige Image
 FROM python:3.12-slim
 # einfacher Benutzer ohne Administratorrechte
 RUN useradd --create-home app
@@ -18,7 +27,7 @@ WORKDIR /app
 COPY --from=builder /app/.venv .venv
 COPY models/champion/model.onnx models/champion/model.onnx
 COPY src/ src/
-COPY web/ web/
+COPY --from=web /web/dist web/dist
 
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONPATH=/app/src \

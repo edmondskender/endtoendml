@@ -40,10 +40,37 @@ jobs:
       - name: Tests ausführen
         run: uv run --no-sync pytest
 
+  # läuft gleichzeitig mit "tests"; gebaut wird die Webseite im Docker-Image
+  web:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Code holen
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # gleiche Version wie im Dockerfile
+      - name: Node installieren
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+
+      - name: Pakete installieren
+        run: npm ci
+
+      - name: Codestil prüfen
+        run: npm run lint
+
+      - name: Tests ausführen
+        run: npm test
+
   image:
     name: Docker-Image
-    # erst wenn die Tests grün sind
-    needs: tests
+    # erst wenn alle Tests grün sind
+    needs: [tests, web]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -74,7 +101,10 @@ jobs:
       # ein leeres Bild reicht, um Webseite, API und Modell einmal zu durchlaufen
       - name: Webseite und Erkennung prüfen
         run: |
-          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/
+          curl --fail --silent --show-error --output index.html http://127.0.0.1:8000/
+          # die Seite verweist auf ihr Skript, auch das muss ankommen
+          script=$(grep --only-matching --extended-regexp '/assets/[^"]+\.js' index.html)
+          curl --fail --silent --show-error --output /dev/null "http://127.0.0.1:8000$script"
           docker exec gesten python -c \
             "from PIL import Image; Image.new('RGB', (512, 384)).save('/tmp/test.jpg')"
           docker cp gesten:/tmp/test.jpg test.jpg

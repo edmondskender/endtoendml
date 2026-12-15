@@ -1,15 +1,43 @@
 # Stand
 
-Zuletzt aktualisiert: Di 15.12.2026, abends. Der Wochenplan ist bis einschließlich
-So 20.12. erledigt, das MVP ist fertig.
+Zuletzt aktualisiert: Mi 16.12.2026. Das MVP ist fertig und online. Der Ausbau
+Schere-Stein-Papier ist auf dem Branch `schere-stein-papier` fertig gebaut, aber noch
+nicht auf `main`: Die Demo zeigt bis zum Merge die alte Seite.
 
 ## Als Nächstes
 
-Das MVP ist fertig: Demo, Modell und GitHub-Repo sind öffentlich. Ausbau-Ideen stehen
-in `PLAN.md` unter „Nach dem MVP“. Vor dem 16.03.2027 entscheiden, ob das
+1. Branch pushen und Pull Request öffnen. Dabei läuft die geänderte CI zum ersten Mal.
+2. Nach grüner CI auf `main` mergen, das bringt das Spiel automatisch online.
+3. Live-Demo am Laptop und am Handy ausprobieren.
+
+Weitere Ausbau-Ideen stehen in `PLAN.md` unter „Nach dem MVP“. Vor dem 16.03.2027 entscheiden, ob das
 Google-Cloud-Konto auf ein bezahltes umgestellt wird, sonst geht die Demo offline.
 
 Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
+
+## Schere-Stein-Papier (Mi 16.12.)
+
+Schritte 1 bis 6 aus `PLAN.md` sind fertig, von Schritt 7 fehlt der Merge.
+
+- `web/`: React-Seite mit Spiel und Live-Erkennung, Aufbau und Befehle in `web/README.md`.
+  Die alte HTML-Seite ist gelöscht und liegt nur noch in der Git-Historie.
+- `docs/entwurf-spiel.html`: freigegebener Design-Entwurf
+- `api.py` liefert die Seite aus `web/dist` aus. Ohne `npm --prefix web run build` startet
+  die API trotzdem, aber die Adresse `/` gibt einen Fehler.
+- `Dockerfile`: eigene Node-Stufe baut die Webseite. Die Node-Version (26) steht dort
+  und in `ci.yml`, beide zusammen ändern.
+- `ci.yml`: neuer Job `web` (Codestil und Tests), läuft gleichzeitig mit `tests`
+- `dependabot.yml`: beobachtet auch die npm-Pakete
+- Geprüft: 29 Vitest- und 16 pytest-Tests, Image lokal gebaut, Spiel läuft im Container
+
+Noch offen:
+
+- Auf einem echten Handy testen, bisher nur simulierte Größen
+- Zeit nach „Schnuck“ (`HAND_MS` in `web/src/components/game.tsx`, 400 ms): Im Container
+  am Laptop reichten in allen 7 protokollierten Runden die ersten zwei Bilder. Am Handy
+  noch prüfen.
+- Kaltstart auf Cloud Run: Der Browser wartet höchstens 20 s auf eine Antwort.
+- Einmal ging das Spiel im Test von selbst in die Pause, vermutlich war der Tab verdeckt.
 
 ## Cloud (Google Cloud Run, seit 15.12.)
 
@@ -26,7 +54,7 @@ Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
 - Testphase: 300 $ bis 16.03.2027. Ohne Upgrade wird danach alles gestoppt.
 - **Deployment läuft automatisch:** Jeder Push auf `main` geht nach bestandenen Tests
   online (`ci.yml`). Das Image heißt wie der Commit.
-- Drei Jobs: `tests`, `image`, `deploy`. Nur `deploy` darf sich bei Google anmelden.
+- Vier Jobs: `tests`, `web`, `image`, `deploy`. Nur `deploy` darf sich bei Google anmelden.
   Das geprüfte Image kommt als Artefakt dorthin (wird nach einem Tag gelöscht).
 - Anmeldung ohne Passwort: Dienstkonto `github-deploy`, Pool `github`, Anbieter
   `endtoendml`. Erlaubt sind nur die Repo-Nummer 1498412597 und `main`. Wird das Repo
@@ -56,7 +84,7 @@ Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
   und `no_gesture` weg
 - `src/endtoendml/api.py`: `POST /predict`, `GET /health`, Webseite unter `/`.
   Uploads über 1 MB werden abgelehnt, damit nichts auf der Festplatte landet.
-- `web/index.html`: Webcam-Seite
+- `web/index.html`: Webcam-Seite (am 16.12. durch die React-Seite ersetzt)
 - Pakete getrennt: `dependencies` = API, Gruppen `dev` und `train`.
   Trainingspakete mit `uv add --group train <paket>` hinzufügen.
 - `Dockerfile`, `.dockerignore`: Image `gesten-api` (748 MB), läuft lokal mit Webcam
@@ -73,8 +101,8 @@ Ganzes Repo durchgesehen, keine kritische Lücke gefunden. Umgesetzt:
   Pull Request. Die CI testet keine Trainingspakete, nach deren Updates einen
   Probelauf machen: `uv run python scripts/train.py --limit 50 --epochs 1`
 - `src/endtoendml/rate_limit.py`: höchstens 50 Bilder in 10 Sekunden je IP-Adresse,
-  danach Fehler 429. Jede Instanz zählt für sich und nur im Arbeitsspeicher. Noch an
-  der Live-Demo prüfen, ob die Adresse von Google richtig ankommt.
+  danach Fehler 429. Jede Instanz zählt für sich und nur im Arbeitsspeicher. An
+  der Live-Demo geprüft: von 200 schnellen Anfragen wurden 148 gebremst.
 
 Bekannte Lücken in den Paketen melden die Dependabot-Warnungen (seit 15.12. aktiv).
 Nicht geprüft: HTML-Dateien in `docs/` und die Rechte in Google Cloud.
@@ -94,6 +122,7 @@ Nicht geprüft: HTML-Dateien in `docs/` und die Rechte in Google Cloud.
 ## Befehle
 
 - API lokal: `uv run uvicorn endtoendml.api:app --reload`
+- Webseite beim Entwickeln: `npm --prefix web run dev`, dann `http://localhost:5173`
 - Image: `sudo docker build -t gesten-api .`, dann
   `sudo docker run --rm -it -p 127.0.0.1:8000:8000 gesten-api`
 - Im Browser `http://127.0.0.1:8000` öffnen, nicht `0.0.0.0`: Dort sperrt der

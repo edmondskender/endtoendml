@@ -1,6 +1,6 @@
 # Plan: Handgesten-Erkennung – End-to-End-ML-Pipeline
 
-Stand: 13.12.2026 · Deadline MVP: So 20.12.2026
+Stand: 16.12.2026 · Deadline MVP: So 20.12.2026 (fertig seit 15.12.)
 
 ## Ziel
 
@@ -27,7 +27,7 @@ Referenz-Zielbild: `End-to-End ML-Pipeline.pdf`.
 | Registry | Alias `champion`, wenn mAP@0.5 ≥ 0,40 **und** CPU-Latenz < 300 ms/Bild (Schwelle nach erstem Lauf prüfen) |
 | Inferenz | ONNX-Export für schnelle CPU-Inferenz |
 | API | FastAPI, `POST /predict` |
-| Frontend | HTML-Seite: Webcam-Bild alle ~300 ms an `/predict`, Kästen im Browser zeichnen; Bilder werden nicht gespeichert (Hinweis auf der Seite) |
+| Frontend | MVP: HTML-Seite, Webcam-Bild alle ~300 ms an `/predict`, Kästen im Browser zeichnen. Ausbau: React, siehe „Ausbau: Schere-Stein-Papier“. Bilder werden nicht gespeichert (Hinweis auf der Seite) |
 | Container | Docker-Image mit `champion`-Modell |
 | CI/CD | GitHub Actions: Tests + Image-Build bei jedem Push; Auto-Deploy als Ausbau |
 | Cloud | Google Cloud Run, Region `europe-west1` (Belgien). Geändert am 15.12.2026, weil Azure for Students abgelehnt wurde |
@@ -52,7 +52,34 @@ Referenz-Zielbild: `End-to-End ML-Pipeline.pdf`.
 - Drift-Erkennung (z. B. Helligkeit der Bilder, Konfidenzen)
 - Retraining-Schleife
 - WebSocket statt HTTP-Polling
-- Schere-Stein-Papier-Spiel (`fist`, `palm`, `peace`)
+- Schere-Stein-Papier-Spiel (`fist`, `palm`, `peace`): in Arbeit, siehe unten
 - Vergleichslauf ohne Vortraining auf dem Uni-Server
 - Größere Datenmenge (`hagrid-sample-120k-384p`)
 - ~~Automatisches Deployment aus GitHub Actions~~ (erledigt am 15.12.2026)
+
+## Ausbau: Schere-Stein-Papier (ab 16.12.2026)
+
+Besucher spielen per Webcam gegen den Computer. Modell und `/predict` bleiben
+unverändert. Die Live-Erkennung mit Kästen bleibt als zweite Ansicht.
+
+| Bereich | Entscheidung |
+|---|---|
+| Gesten | Stein = `fist`, Papier = `palm`, Schere = `peace` |
+| Spielende | Wer zuerst 3 Punkte hat |
+| Ablauf | Countdown „Schnick, Schnack, Schnuck“, danach etwa 3 Bilder an `/predict`, die Mehrheit zählt |
+| Ungültig | Keine, unklare oder andere Geste: Runde wird wiederholt |
+| Fairness | Der Computer legt seinen Zug vor dem Countdown zufällig fest |
+| Datenschutz | Im Spiel gehen nur nach dem Countdown Bilder an den Server |
+| Technik | React, TypeScript, Vite, Tailwind, shadcn/ui in `web/` |
+| Design | Geteilter Bildschirm, jede Hälfte nimmt beim Aufdecken das Material ihrer Geste an |
+| Auslieferung | Docker baut das Frontend, FastAPI liefert es aus |
+
+| Schritt | Teilproblem | Fertig, wenn … |
+|---|---|---|
+| 1 | Plan und Branch | Plan liegt auf dem Branch `schere-stein-papier` |
+| 2 | Grundgerüst in `web/` | Leere React-Seite mit einem shadcn-Button läuft lokal |
+| 3 | Live-Erkennung in React | Läuft genauso wie die alte HTML-Seite |
+| 4 | Spiellogik | Gewinner, Mehrheit und Punkte sind getestet |
+| 5 | Spieloberfläche | Eine ganze Partie ist spielbar, auch am Handy |
+| 6 | Auslieferung | Image und CI bauen das Frontend mit, Tests grün |
+| 7 | Abschluss | Webcam-Test, README, Merge auf `main`, Demo ist live |

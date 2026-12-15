@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- die Schere aus src/components/move-shape.tsx -->
+  <rect width="200" height="200" rx="40" fill="#f5b8c4" />
+  <g id="half" transform="rotate(20 100 116)">
+    <path fill="#fff" d="M90 122 98 8Q114 60 111 122Z" />
+    <path fill="#1b2c6b" d="M90 112H111L108 142H92Z" />
+    <ellipse cx="97" cy="163" rx="18" ry="24" fill="none" stroke="#1b2c6b" stroke-width="12" />
+  </g>
+  <use href="#half" transform="matrix(-1 0 0 1 200 0)" />
+  <circle cx="100" cy="116" r="6" fill="#fff" />
+</svg>

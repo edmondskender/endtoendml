@@ -1,10 +1,11 @@
-# Handgesten-Erkennung per Webcam
+# Schere, Stein, Papier per Webcam
 
 [![CI/CD](https://github.com/edmondskender/endtoendml/actions/workflows/ci.yml/badge.svg)](https://github.com/edmondskender/endtoendml/actions/workflows/ci.yml)
 
-Eine komplette ML-Pipeline von den Trainingsdaten bis zur öffentlichen Demo: Das
-Modell findet Hände im Webcam-Bild und erkennt sechs Gesten live im Browser:
-👍 `like`, 👎 `dislike`, ✌️ `peace`, ✋ `palm`, ✊ `fist` und 👌 `ok`.
+Spiel mit deiner Hand gegen den Computer. Dahinter steckt eine komplette ML-Pipeline von
+den Trainingsdaten bis zur öffentlichen Demo: Ein selbst trainiertes Modell findet Hände
+im Webcam-Bild und erkennt sechs Gesten: 👍 `like`, 👎 `dislike`, ✌️ `peace`, ✋ `palm`,
+✊ `fist` und 👌 `ok`.
 
 **[Live-Demo öffnen](https://gesten-demo-38074801191.europe-west1.run.app)** ·
 [Modell auf Hugging Face](https://huggingface.co/edmondskender/gesten-detektor)
@@ -12,6 +13,19 @@ Modell findet Hände im Webcam-Bild und erkennt sechs Gesten live im Browser:
 Nach einer Pause kann der erste Aufruf etwas länger dauern, weil der Server erst
 startet. Webcam-Bilder werden nur zur Erkennung an den Server geschickt und dort
 nicht gespeichert.
+
+## Das Spiel
+
+✊ ist Stein, ✋ ist Papier, ✌️ ist Schere. Wer zuerst drei Punkte hat, gewinnt.
+
+- **Fair:** Der Computer legt seinen Zug zufällig fest, bevor der Countdown
+  „Schnick, Schnack, Schnuck“ beginnt.
+- **Mehrheit zählt:** Nach „Schnuck“ nimmt der Browser drei Bilder auf. Ein Zug gilt, wenn
+  er auf mindestens zwei davon erkannt wird, sonst wird die Runde wiederholt.
+- **Sparsam:** Im Spiel gehen nur diese Bilder an den Server, nicht das laufende Video.
+
+Die zweite Ansicht „Live-Erkennung“ zeigt alle sechs Gesten mit Kästen im laufenden
+Webcam-Bild. Dafür schickt sie fortlaufend Bilder an den Server.
 
 ## Architektur
 
@@ -22,8 +36,9 @@ nicht gespeichert.
 | Daten | Download-Skript mit Prüfsumme. Das Training bricht ab, wenn sich die Daten geändert haben. |
 | Training | PyTorch, jeder Lauf mit Parametern, Metriken und Daten-Fingerabdruck in MLflow |
 | Freigabe | Ein Modell wird in der MLflow-Registry nur `champion`, wenn mAP@0.5 ≥ 0,40 und die CPU-Latenz unter 300 ms liegt. |
-| Auslieferung | Das freigegebene Modell liegt auf Hugging Face. Es kommt mit FastAPI in ein Docker-Image, ohne PyTorch. |
-| CI/CD | GitHub Actions prüft bei jedem Push Codestil und Tests, baut das Image und schickt ein Testbild durch den Container. Nur wenn alles besteht, geht bei einem Push auf `main` genau dieses Image online. |
+| Webseite | React, TypeScript, Vite, Tailwind und shadcn/ui |
+| Auslieferung | Das freigegebene Modell liegt auf Hugging Face. Es kommt mit FastAPI und der fertig gebauten Webseite in ein Docker-Image, ohne PyTorch und Node. |
+| CI/CD | GitHub Actions prüft bei jedem Pull Request und jedem Push auf `main` Codestil und Tests von API und Webseite, baut das Image und schickt ein Testbild durch den Container. Nur wenn alles besteht, geht bei einem Push auf `main` genau dieses Image online. |
 | Betrieb | Google Cloud Run. GitHub meldet sich dort mit kurzlebigen Ausweisen an (Workload Identity Federation), ein gespeichertes Passwort gibt es nicht. |
 
 ## Modell
@@ -54,20 +69,23 @@ anderem Licht kann die Erkennung schlechter sein.
 
 ## Lokal starten
 
-Voraussetzung ist [uv](https://docs.astral.sh/uv/). Zuerst das fertige Modell laden:
+Zuerst das fertige Modell laden:
 
 ```bash
 mkdir -p models/champion
 curl -L -o models/champion/model.onnx https://huggingface.co/edmondskender/gesten-detektor/resolve/v1/model.onnx
 ```
 
-Dann die API mit Webseite starten:
+Dann die Webseite bauen und die API starten. Das braucht
+[uv](https://docs.astral.sh/uv/) und [Node.js](https://nodejs.org/) 26:
 
 ```bash
+npm --prefix web ci
+npm --prefix web run build
 MODEL_PATH=models/champion/model.onnx uv run --no-default-groups uvicorn endtoendml.api:app
 ```
 
-Oder mit Docker:
+Oder nur mit Docker, das alles andere selbst mitbringt:
 
 ```bash
 docker build -t gesten-api .
@@ -79,6 +97,8 @@ Danach <http://127.0.0.1:8000> öffnen. Die API lässt sich auch direkt ansprech
 ```bash
 curl -F file=@hand.jpg http://127.0.0.1:8000/predict
 ```
+
+Wie man an der Webseite entwickelt, steht in [web/README.md](web/README.md).
 
 ## Selbst trainieren
 
@@ -102,8 +122,8 @@ Die Läufe zeigt `uv run mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 |---|---|
 | `src/endtoendml/` | Daten, Modell, Erkennung und API |
 | `scripts/` | Download, Training, Export, Freigabe und Auswertung |
-| `web/` | Webcam-Seite |
-| `tests/` | automatische Tests |
+| `web/` | Webseite mit Spiel und Live-Erkennung, samt eigener Tests |
+| `tests/` | automatische Tests für Python |
 | `docs/` | Architekturbild, Erklärung des Modells (`architektur.html`) und Vorlage der Modellbeschreibung |
 
 Tests und Codestil prüfen:
@@ -111,6 +131,8 @@ Tests und Codestil prüfen:
 ```bash
 uv run pytest
 uv run ruff check .
+npm --prefix web test
+npm --prefix web run lint
 ```
 
 ## Daten und Lizenzen

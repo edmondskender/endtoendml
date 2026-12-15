@@ -21,3 +21,13 @@ updates:
       python-pakete:
         patterns: ["*"]
         update-types: [minor, patch]
+
+  # Pakete der Webseite aus web/package.json und web/package-lock.json
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: monthly
+    groups:
+      npm-pakete:
+        patterns: ["*"]
+        update-types: [minor, patch]
