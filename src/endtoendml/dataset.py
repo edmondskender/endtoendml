@@ -5,10 +5,7 @@ from PIL import Image
 from torch.utils.data import Dataset
 from torchvision.transforms.functional import to_tensor
 
-from endtoendml.data import GESTURES, Sample, to_pixel_boxes
-
-# Die Position in der Liste ist die Klassennummer, 0 ist der Hintergrund
-CLASSES = ["background", *GESTURES, "no_gesture"]
+from endtoendml.data import CLASSES, Sample, to_pixel_boxes
 
 
 class GestureDataset(Dataset):

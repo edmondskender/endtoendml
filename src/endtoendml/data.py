@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 GESTURES = ["like", "dislike", "peace", "palm", "fist", "ok"]
+# Die Position in der Liste ist die Klassennummer, 0 ist der Hintergrund
+CLASSES = ["background", *GESTURES, "no_gesture"]
 
 
 @dataclass
