@@ -1,17 +1,20 @@
 # Stand
 
 Zuletzt aktualisiert: Di 15.12.2026, abends. Der Wochenplan ist bis einschließlich
-Fr 18.12. erledigt, wir sind drei Tage voraus.
+So 20.12. erledigt, das MVP ist fertig.
 
 ## Als Nächstes
 
-1. Öffentliche Demo mit der echten Webcam testen (Laptop und Handy)
-2. GitHub-Repo auf öffentlich stellen. Die Historie ist bereinigt und das Repo am
-   15.12. neu angelegt. Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
+Das MVP ist fertig: Demo, Modell und GitHub-Repo sind öffentlich. Ausbau-Ideen stehen
+in `PLAN.md` unter „Nach dem MVP“. Vor dem 16.03.2027 entscheiden, ob das
+Google-Cloud-Konto auf ein bezahltes umgestellt wird, sonst geht die Demo offline.
+
+Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
 
 ## Cloud (Google Cloud Run, seit 15.12.)
 
 - **Demo: https://gesten-demo-38074801191.europe-west1.run.app**
+- Webcam-Test am 15.12.: alle sechs Gesten werden gut erkannt
 - Projekt `gesten-demo`, Region `europe-west1`, Dienst `gesten-demo`, 2 vCPU, 2 GiB,
   höchstens 4 Anfragen je Instanz und 2 Instanzen
 - Antwortzeit vom Laptop aus (30 Anfragen, leeres Testbild, inkl. Netzwerk):
@@ -117,8 +120,6 @@ Fr 18.12. erledigt, wir sind drei Tage voraus.
 
 ## Offen
 
-- Erkennung mit der echten Webcam: läuft technisch, wie gut die sechs Gesten
-  erkannt werden, ist noch nicht festgehalten
 - Sehr kleine, weit entfernte Hände: werden teils übersehen, einmal kamen zwei
   Kästen übereinander
 - Auf dem Server läuft nichts mehr von uns (MLflow und Tunnel beendet), VPN getrennt.
