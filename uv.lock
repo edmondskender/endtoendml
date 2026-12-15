@@ -815,49 +815,60 @@ wheels = [
 name = "endtoendml"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["dev", "train"]
 dependencies = [
     { name = "fastapi" },
-    { name = "huggingface-hub" },
-    { name = "mlflow" },
+    { name = "numpy" },
     { name = "onnxruntime" },
-    { name = "pycocotools" },
+    { name = "pillow" },
     { name = "python-multipart" },
-    { name = "torch" },
-    { name = "torchmetrics" },
-    { name = "torchvision" },
     { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "httpx2" },
     { name = "ipykernel" },
-    { name = "onnx" },
-    { name = "onnxscript" },
     { name = "pytest" },
     { name = "ruff" },
+]
+train = [
+    { name = "huggingface-hub" },
+    { name = "mlflow" },
+    { name = "onnx" },
+    { name = "onnxscript" },
+    { name = "pycocotools" },
+    { name = "torch" },
+    { name = "torchmetrics" },
+    { name = "torchvision" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.168.1" },
-    { name = "huggingface-hub", specifier = ">=2.7.0" },
-    { name = "mlflow", specifier = ">=3.18.1" },
+    { name = "numpy", specifier = ">=2.5.5" },
     { name = "onnxruntime", specifier = ">=1.32.0" },
-    { name = "pycocotools", specifier = ">=2.0.11" },
+    { name = "pillow", specifier = ">=13.0.0" },
     { name = "python-multipart", specifier = ">=0.0.34" },
-    { name = "torch", specifier = ">=2.15.0" },
-    { name = "torchmetrics", specifier = ">=1.9.0" },
-    { name = "torchvision", specifier = ">=0.29.2" },
     { name = "uvicorn", specifier = ">=0.57.0" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "httpx2", specifier = ">=2.18.1" },
     { name = "ipykernel", specifier = ">=7.4.0" },
-    { name = "onnx", specifier = ">=1.23.2" },
-    { name = "onnxscript", specifier = ">=0.7.2" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.7" },
+]
+train = [
+    { name = "huggingface-hub", specifier = ">=2.7.0" },
+    { name = "mlflow", specifier = ">=3.18.1" },
+    { name = "onnx", specifier = ">=1.23.2" },
+    { name = "onnxscript", specifier = ">=0.7.2" },
+    { name = "pycocotools", specifier = ">=2.0.11" },
+    { name = "torch", specifier = ">=2.15.0" },
+    { name = "torchmetrics", specifier = ">=1.9.0" },
+    { name = "torchvision", specifier = ">=0.29.2" },
 ]
 
 [[package]]
