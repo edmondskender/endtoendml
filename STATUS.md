@@ -1,6 +1,71 @@
 # Stand
 
-Zuletzt aktualisiert: 14.12.2026, abends. Wir sind dem Wochenplan einen Tag voraus.
+Zuletzt aktualisiert: Di 15.12.2026, abends. Der Wochenplan ist bis einschließlich
+Fr 18.12. erledigt, wir sind drei Tage voraus.
+
+## Als Nächstes
+
+1. **Cloud wählen** (Entscheidung des Nutzers): Google Cloud Run (Empfehlung) oder
+   Azure Pay-as-you-go. Azure for Students wurde abgelehnt. Beide brauchen eine
+   Karte. Vorher aktuelle Preise prüfen und eine Budget-Warnung einrichten.
+   Cloud Run weicht von `PLAN.md` ab, dort dann anpassen.
+2. Image in die Cloud bringen, öffentliche HTTPS-URL testen, Latenz dort messen
+3. README (mit HaGRID-Nennung und Link, Architekturbild, Demo-GIF) und `LICENSE`
+   (MIT). Erst danach das GitHub-Repo öffentlich machen, es ist noch privat.
+
+## Erledigt (Di 15.12.)
+
+- `rpn_post_nms_top_n_test=100` statt 1000 in `build_detector`: viel schneller,
+  kein messbarer mAP-Verlust, kein neues Training nötig
+- `scripts/measure_latency.py`: CPU-Latenz für `.onnx` und `.pt`
+- `scripts/export_onnx.py`: Export nach `models/detector.onnx` mit Vergleich gegen
+  PyTorch. Nutzt `dynamo=False`, der neue Exporter scheitert an Faster R-CNN.
+- `scripts/register_model.py`: misst, trägt das Modell in die Registry ein und
+  vergibt `champion` nur bei mAP@0.5 ≥ 0,40 und Latenz < 300 ms (2 Threads).
+  Die Messwerte liegen im Experiment `modell-freigabe`.
+- `scripts/evaluate_test.py`: einmalige Auswertung auf den Testdaten, ein zweiter
+  Lauf für dieselbe Version bricht ab. `--split val` = Probelauf.
+- `scripts/fetch_champion.py`: legt `champion` nach `models/champion/model.onnx`
+- `scripts/upload_model.py`: lädt Modell und Beschreibungsseite
+  (`docs/model_card.md`) zu Hugging Face hoch, ohne `--upload` nur Vorschau
+- `src/endtoendml/detector.py`: Erkennung ohne PyTorch, lässt Funde unter 0,5
+  und `no_gesture` weg
+- `src/endtoendml/api.py`: `POST /predict`, `GET /health`, Webseite unter `/`.
+  Uploads über 1 MB werden abgelehnt, damit nichts auf der Festplatte landet.
+- `web/index.html`: Webcam-Seite
+- Pakete getrennt: `dependencies` = API, Gruppen `dev` und `train`.
+  Trainingspakete mit `uv add --group train <paket>` hinzufügen.
+- `Dockerfile`, `.dockerignore`: Image `gesten-api` (748 MB), läuft lokal mit Webcam
+- `.github/workflows/ci.yml`: Tests, danach Image bauen und Container prüfen
+
+## Champion-Modell
+
+- Registry: `gesten-detektor` Version 1, Alias `champion`, aus Run `kigs-gpu2`
+- Öffentlich: https://huggingface.co/edmondskender/gesten-detektor, Tag `v1`
+- **Testdaten: mAP@0.5 = 0,933, mAP = 0,651** (Validierung: 0,932 / 0,645).
+  Pro Klasse (AP@0.5): `ok` 0,981, `peace` 0,973, `palm` 0,967, `fist` 0,967,
+  `dislike` 0,946, `like` 0,931, `no_gesture` 0,763
+- Validierung im Training: 0,936. Der Unterschied kommt von der Batch-Größe
+  (16 statt 1), Einzelbilder entsprechen der Webcam.
+- Latenz (ONNX, i5-12500H): ca. 185 / 97 / 53 ms bei 1 / 2 / 4 Threads
+- Das Modell wird wegen des Testergebnisses nicht mehr geändert.
+
+## Befehle
+
+- API lokal: `uv run uvicorn endtoendml.api:app --reload`
+- Image: `sudo docker build -t gesten-api .`, dann
+  `sudo docker run --rm -it -p 127.0.0.1:8000:8000 gesten-api`
+- Im Browser `http://127.0.0.1:8000` öffnen, nicht `0.0.0.0`: Dort sperrt der
+  Browser die Kamera.
+- MLflow: `uv run mlflow ui --backend-store-uri sqlite:///mlflow.db`
+
+## Neues Modell freigeben
+
+1. `export_onnx.py`, `register_model.py`, `evaluate_test.py` (`register_model.py`
+   mit `--train-run <Name>`)
+2. `upload_model.py --upload`
+3. In `ci.yml` Version in `MODEL_URL` und `MODEL_SHA256` anpassen
+4. Image neu bauen
 
 ## Erledigt (Mo 14.12.)
 
@@ -36,22 +101,13 @@ Zuletzt aktualisiert: 14.12.2026, abends. Wir sind dem Wochenplan einen Tag vora
   (per Skript vom Server übertragen, Modell als Artefakt). Der Run
   `capable-auk-759` dort ist der abgebrochene Laptop-Lauf.
 
-## Als Nächstes (Mi 15.12. laut Plan, jetzt Di)
-
-1. CPU-Latenz des Modells messen (Ziel < 300 ms/Bild)
-2. Modell in der MLflow-Registry registrieren, Alias `champion`
-   (mAP@0.5 ≥ 0,40 und Latenz < 300 ms)
-3. ONNX-Export, Latenz erneut messen
-4. Ganz am Ende einmal auf den Testdaten auswerten
-5. Danach (Do) FastAPI + Webcam-Seite
-
 ## Offen
 
+- Erkennung mit der echten Webcam: läuft technisch, wie gut die sechs Gesten
+  erkannt werden, ist noch nicht festgehalten
+- Sehr kleine, weit entfernte Hände: werden teils übersehen, einmal kamen zwei
+  Kästen übereinander
 - Aufräumen (nur nach Rückfrage löschen): `models/laptop_abgebrochen.pt`,
   `models/probelauf.pt`
 - Auf dem Server läuft nichts mehr von uns (MLflow und Tunnel beendet), VPN getrennt.
-- Cloud-Konto: Azure for Students wurde abgelehnt. Bis Sa 19.12. entscheiden:
-  Azure Pay-as-you-go (Plan bleibt) oder Google Cloud Run. Beide brauchen eine Karte.
-- README (mit HaGRID-Nennung und Link) und `LICENSE` fehlen noch.
-  Vor dem Veröffentlichen des Repos ergänzen.
 - Idee: Backbone teilweise einfrieren (wie torchvision-Standard), falls nötig
