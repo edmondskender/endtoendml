@@ -816,13 +816,16 @@ name = "endtoendml"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "fastapi" },
     { name = "huggingface-hub" },
     { name = "mlflow" },
     { name = "onnxruntime" },
     { name = "pycocotools" },
+    { name = "python-multipart" },
     { name = "torch" },
     { name = "torchmetrics" },
     { name = "torchvision" },
+    { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
@@ -836,13 +839,16 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "fastapi", specifier = ">=0.168.1" },
     { name = "huggingface-hub", specifier = ">=2.7.0" },
     { name = "mlflow", specifier = ">=3.18.1" },
     { name = "onnxruntime", specifier = ">=1.32.0" },
     { name = "pycocotools", specifier = ">=2.0.11" },
+    { name = "python-multipart", specifier = ">=0.0.34" },
     { name = "torch", specifier = ">=2.15.0" },
     { name = "torchmetrics", specifier = ">=1.9.0" },
     { name = "torchvision", specifier = ">=0.29.2" },
+    { name = "uvicorn", specifier = ">=0.57.0" },
 ]
 
 [package.metadata.requires-dev]
