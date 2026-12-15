@@ -1,4 +1,4 @@
-name: CI
+name: CI/CD
 
 # bei jedem Push auf main und bei jedem Pull Request
 on:

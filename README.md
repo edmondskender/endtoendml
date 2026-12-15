@@ -1,6 +1,6 @@
 # Handgesten-Erkennung per Webcam
 
-[![CI](https://github.com/edmondskender/endtoendml/actions/workflows/ci.yml/badge.svg)](https://github.com/edmondskender/endtoendml/actions/workflows/ci.yml)
+[![CI/CD](https://github.com/edmondskender/endtoendml/actions/workflows/ci.yml/badge.svg)](https://github.com/edmondskender/endtoendml/actions/workflows/ci.yml)
 
 Eine komplette ML-Pipeline von den Trainingsdaten bis zur öffentlichen Demo: Das
 Modell findet Hände im Webcam-Bild und erkennt sechs Gesten live im Browser:
