@@ -117,4 +117,5 @@ def build_detector(num_classes: int = 8, pretrained: bool = True) -> FasterRCNN:
         rpn_anchor_generator=anchor_generator,
         box_roi_pool=roi_pooler,
         min_size=384,
+        rpn_post_nms_top_n_test=100,  # weniger Vorschläge, viel schneller auf der CPU
     )
