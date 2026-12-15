@@ -35,3 +35,49 @@ jobs:
 
       - name: Tests ausführen
         run: uv run --no-sync pytest
+
+  image:
+    name: Docker-Image
+    # erst wenn die Tests grün sind
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # bei einem neuen Modell beide Zeilen anpassen
+      MODEL_URL: https://huggingface.co/edmondskender/gesten-detektor/resolve/v1/model.onnx
+      MODEL_SHA256: 05413e6600ca2281e983d7fc0d3286f1c4da974eb89f4e72eb4d3abdf38a574a
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      # das Modell liegt nicht im Git, die Prüfsumme sichert die richtige Datei
+      - name: Modell von Hugging Face laden
+        run: |
+          mkdir -p models/champion
+          curl --fail --silent --show-error --location --retry 3 \
+            --output models/champion/model.onnx "$MODEL_URL"
+          echo "$MODEL_SHA256  models/champion/model.onnx" | sha256sum --check
+
+      - name: Image bauen
+        run: docker build -t gesten-api .
+
+      - name: Container starten
+        run: |
+          docker run --detach --name gesten -p 8000:8000 gesten-api
+          curl --fail --silent --show-error --retry 30 --retry-delay 1 \
+            --retry-all-errors http://127.0.0.1:8000/health
+
+      # ein leeres Bild reicht, um Webseite, API und Modell einmal zu durchlaufen
+      - name: Webseite und Erkennung prüfen
+        run: |
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/
+          docker exec gesten python -c \
+            "from PIL import Image; Image.new('RGB', (512, 384)).save('/tmp/test.jpg')"
+          docker cp gesten:/tmp/test.jpg test.jpg
+          curl --fail --silent --show-error --form file=@test.jpg \
+            http://127.0.0.1:8000/predict | tee antwort.json
+          grep --quiet '"detections"' antwort.json
+
+      - name: Ausgabe des Containers zeigen
+        if: failure()
+        run: docker logs gesten
