@@ -9,8 +9,8 @@ Fr 18.12. erledigt, wir sind drei Tage voraus.
 2. Demo-GIF aufnehmen, nach `docs/demo.gif` legen und in der README einbinden
    (Platzhalter ist als Kommentar drin). README, `LICENSE` und Architekturbild
    (`docs/pipeline.png`, Quelle `docs/pipeline.html`) sind fertig.
-3. Vor dem Veröffentlichen des GitHub-Repos: Uni-Kennung und Serveradresse aus
-   dieser Datei **und aus der Git-Historie** entfernen. Das Repo ist noch privat.
+3. GitHub-Repo auf öffentlich stellen. Die Historie ist bereinigt und das Repo am
+   15.12. neu angelegt. Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
 
 ## Cloud (Google Cloud Run, seit 15.12.)
 
