@@ -26,6 +26,8 @@ Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
 - Testphase: 300 $ bis 16.03.2027. Ohne Upgrade wird danach alles gestoppt.
 - **Deployment läuft automatisch:** Jeder Push auf `main` geht nach bestandenen Tests
   online (`ci.yml`). Das Image heißt wie der Commit.
+- Drei Jobs: `tests`, `image`, `deploy`. Nur `deploy` darf sich bei Google anmelden.
+  Das geprüfte Image kommt als Artefakt dorthin (wird nach einem Tag gelöscht).
 - Anmeldung ohne Passwort: Dienstkonto `github-deploy`, Pool `github`, Anbieter
   `endtoendml`. Erlaubt sind nur die Repo-Nummer 1498412597 und `main`. Wird das Repo
   neu angelegt, muss die Nummer bei Google angepasst werden.
@@ -59,6 +61,24 @@ Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
   Trainingspakete mit `uv add --group train <paket>` hinzufügen.
 - `Dockerfile`, `.dockerignore`: Image `gesten-api` (748 MB), läuft lokal mit Webcam
 - `.github/workflows/ci.yml`: Tests, danach Image bauen und Container prüfen
+
+## Sicherheitsprüfung (Di 15.12.)
+
+Ganzes Repo durchgesehen, keine kritische Lücke gefunden. Umgesetzt, CI ist grün:
+
+- Actions in `ci.yml` auf feste Commit-Hashes gesetzt, Deployment in eigenem Job
+- `api.py` lehnt Bilder mit einem Seitenverhältnis über 1:10 mit Fehler 400 ab.
+  Vorher brach das Modell bei extrem schmalen Bildern ab (Fehler 500).
+- `.github/dependabot.yml`: einmal im Monat Updates für Actions und Python-Pakete als
+  Pull Request. Die CI testet keine Trainingspakete, nach deren Updates einen
+  Probelauf machen: `uv run python scripts/train.py --limit 50 --epochs 1`
+
+Bewusst zurückgestellt: Begrenzung der Anfragen pro Besucher. Für die Demo reichen
+2 Instanzen und das Budget, nachrüsten bei vielen Besuchern oder Missbrauch.
+
+Nicht geprüft: bekannte Lücken in den Paketen (übernehmen die Dependabot-Warnungen,
+sobald sie in den GitHub-Einstellungen aktiv sind), HTML-Dateien in `docs/`,
+Rechte in Google Cloud.
 
 ## Champion-Modell
 
