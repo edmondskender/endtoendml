@@ -32,6 +32,13 @@ def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}
 
 
+def test_index_serves_page(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "Webcam starten" in response.text
+
+
 def test_predict_returns_detections(client):
     response = client.post("/predict", files={"file": image_bytes(40, 20)})
 

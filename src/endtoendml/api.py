@@ -6,13 +6,14 @@ from pathlib import Path
 from typing import BinaryIO
 
 from fastapi import FastAPI, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image
 from pydantic import BaseModel
 
 from endtoendml.detector import Detection, Detector
 
 MODEL_PATH = Path(os.environ.get("MODEL_PATH", "models/detector.onnx"))
+INDEX_PATH = Path("web/index.html")
 # Ab 1 MB würde Starlette den Upload auf der Festplatte zwischenspeichern.
 # Webcam-Bilder sollen aber nur im Arbeitsspeicher liegen.
 MAX_BYTES = 1_000_000
@@ -54,6 +55,11 @@ def read_image(file: BinaryIO) -> Image.Image:
         return image.convert("RGB")
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
         raise HTTPException(400, "Datei ist kein lesbares JPEG oder PNG") from error
+
+
+@app.get("/", include_in_schema=False)
+def index() -> FileResponse:
+    return FileResponse(INDEX_PATH)
 
 
 @app.get("/health")

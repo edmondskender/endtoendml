@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handgesten-Erkennung</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: #1c2430;
+    background: #f5f6f8;
+  }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  p { margin: 0 0 16px; }
+  /* Video und Zeichenfläche liegen genau übereinander */
+  #stage {
+    position: relative;
+    min-height: 240px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #1c2430;
+  }
+  video { display: block; width: 100%; transform: scaleX(-1); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #controls { display: flex; align-items: center; gap: 16px; margin: 16px 0; }
+  button {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: #1f5fd0;
+    cursor: pointer;
+  }
+  button:hover { background: #194fae; }
+  button:disabled { opacity: 0.6; cursor: default; }
+  #status.error { color: #b3261e; }
+  small { display: block; margin-top: 8px; color: #566070; }
+</style>
+</head>
+<body>
+<h1>Handgesten-Erkennung</h1>
+<p>Zeig eine dieser Gesten in die Kamera: 👍 like, 👎 dislike, ✌️ peace, ✋ palm, ✊ fist, 👌 ok</p>
+
+<div id="stage">
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="overlay"></canvas>
+</div>
+
+<div id="controls">
+  <button id="toggle">Webcam starten</button>
+  <span id="status" role="status">Die Kamera ist aus.</span>
+</div>
+
+<small>
+  Datenschutz: Solange die Webcam läuft, werden einzelne Bilder zur Erkennung an
+  den Server geschickt. Sie werden dort nicht gespeichert.
+</small>
+<small>
+  Trainiert mit einer
+  <a href="https://huggingface.co/datasets/cj-mills/hagrid-sample-30k-384p">Stichprobe</a>
+  des Datensatzes <a href="https://github.com/hukenovs/hagrid">HaGRID</a>
+  (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>).
+</small>
+
+<script>
+const INTERVAL_MS = 300;  // Mindestabstand zwischen zwei Bildern
+const SHORT_SIDE = 384;   // kurze Bildseite wie im Training
+
+const video = document.getElementById("video");
+const overlay = document.getElementById("overlay");
+const toggle = document.getElementById("toggle");
+const statusText = document.getElementById("status");
+const frame = document.createElement("canvas");  // unsichtbar, fürs Verkleinern
+
+let stream = null;  // null bedeutet: Kamera ist aus
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function showStatus(text, isError = false) {
+  statusText.textContent = text;
+  statusText.classList.toggle("error", isError);
+}
+
+// Verkleinert das aktuelle Videobild und gibt es als JPEG zurück
+function captureFrame() {
+  const scale = SHORT_SIDE / Math.min(video.videoWidth, video.videoHeight);
+  frame.width = Math.round(video.videoWidth * scale);
+  frame.height = Math.round(video.videoHeight * scale);
+  frame.getContext("2d").drawImage(video, 0, 0, frame.width, frame.height);
+  return new Promise((resolve) => frame.toBlob(resolve, "image/jpeg", 0.85));
+}
+
+async function predict(blob) {
+  const form = new FormData();
+  form.append("file", blob, "frame.jpg");
+  const response = await fetch("/predict", { method: "POST", body: form });
+  if (!response.ok) throw new Error(`Server antwortet mit ${response.status}`);
+  return (await response.json()).detections;
+}
+
+function clearOverlay() {
+  overlay.getContext("2d").clearRect(0, 0, overlay.width, overlay.height);
+}
+
+function drawDetections(detections) {
+  // gleiche Pixel wie das verschickte Bild, dann passen die Kästen direkt
+  overlay.width = frame.width;
+  overlay.height = frame.height;
+  const context = overlay.getContext("2d");
+  context.lineWidth = 3;
+  context.font = "bold 16px system-ui, sans-serif";
+  context.textBaseline = "top";
+
+  for (const { label, score, box } of detections) {
+    const [left, top, right, bottom] = box;
+    // das Video ist gespiegelt: links und rechts vertauschen
+    const x = overlay.width - right;
+    context.strokeStyle = "#ffb000";
+    context.strokeRect(x, top, right - left, bottom - top);
+
+    const text = `${label} ${Math.round(score * 100)} %`;
+    const textWidth = context.measureText(text).width + 10;
+    // Beschriftung im Bild halten, auch wenn die Hand am Rand ist
+    const textX = Math.max(0, Math.min(x, overlay.width - textWidth));
+    const textY = Math.max(0, top - 22);
+    context.fillStyle = "#ffb000";
+    context.fillRect(textX, textY, textWidth, 22);
+    context.fillStyle = "#1c2430";
+    context.fillText(text, textX + 5, textY + 3);
+  }
+}
+
+// Schickt immer nur ein Bild und wartet auf die Antwort, damit sich nichts staut
+async function run(current) {
+  while (stream === current) {
+    const start = performance.now();
+    if (!document.hidden && video.videoWidth > 0) {
+      try {
+        const detections = await predict(await captureFrame());
+        // während des Wartens kann die Kamera ausgeschaltet worden sein
+        if (stream !== current) return;
+        drawDetections(detections);
+        showStatus(`Antwort in ${Math.round(performance.now() - start)} ms`);
+      } catch (error) {
+        if (stream !== current) return;
+        clearOverlay();
+        showStatus(`Erkennung klappt gerade nicht: ${error.message}`, true);
+        await sleep(2000);
+      }
+    }
+    await sleep(Math.max(0, INTERVAL_MS - (performance.now() - start)));
+  }
+}
+
+async function startCamera() {
+  toggle.disabled = true;
+  showStatus("Warte auf die Kamera …");
+  try {
+    // ohne HTTPS (außer auf localhost) gibt es mediaDevices nicht
+    if (!navigator.mediaDevices) throw new Error("die Seite braucht HTTPS");
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false,
+    });
+    video.srcObject = stream;
+    toggle.textContent = "Webcam stoppen";
+    run(stream);
+  } catch (error) {
+    const denied = error.name === "NotAllowedError";
+    showStatus(
+      denied
+        ? "Der Zugriff auf die Kamera wurde nicht erlaubt."
+        : `Kamera lässt sich nicht starten: ${error.message}`,
+      true,
+    );
+  } finally {
+    toggle.disabled = false;
+  }
+}
+
+function stopCamera() {
+  stream.getTracks().forEach((track) => track.stop());
+  stream = null;
+  video.srcObject = null;
+  clearOverlay();
+  toggle.textContent = "Webcam starten";
+  showStatus("Die Kamera ist aus.");
+}
+
+toggle.addEventListener("click", () => (stream ? stopCamera() : startCamera()));
+</script>
+</body>
+</html>
