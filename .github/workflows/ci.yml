@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+# mehrere Pushs kurz hintereinander laufen nacheinander, die neueste Version gewinnt
+concurrency:
+  group: ci-${{ github.ref }}
+
 jobs:
   tests:
     name: Tests
@@ -37,12 +41,20 @@ jobs:
         run: uv run --no-sync pytest
 
   image:
-    name: Docker-Image
+    name: Docker-Image und Deployment
     # erst wenn die Tests grün sind
     needs: tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # GitHub darf einen kurzlebigen Ausweis für Google Cloud ausstellen
+      id-token: write
     env:
+      SERVICE: gesten-demo
+      REGION: europe-west1
+      # jede Version heißt wie ihr Commit
+      IMAGE: europe-west1-docker.pkg.dev/gesten-demo/gesten/gesten-api:${{ github.sha }}
       # bei einem neuen Modell beide Zeilen anpassen
       MODEL_URL: https://huggingface.co/edmondskender/gesten-detektor/resolve/v1/model.onnx
       MODEL_SHA256: 05413e6600ca2281e983d7fc0d3286f1c4da974eb89f4e72eb4d3abdf38a574a
@@ -81,3 +93,43 @@ jobs:
       - name: Ausgabe des Containers zeigen
         if: failure()
         run: docker logs gesten
+
+      # Ab hier wird ausgeliefert: nur bei einem Push auf main, nie bei Pull Requests.
+      # Google lässt nur dieses Repo und nur main herein, ein Passwort gibt es nicht.
+      - name: Bei Google Cloud anmelden
+        id: auth
+        if: github.event_name == 'push'
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: gesten-demo
+          workload_identity_provider: projects/38074801191/locations/global/workloadIdentityPools/github/providers/endtoendml
+          service_account: github-deploy@gesten-demo.iam.gserviceaccount.com
+          token_format: access_token
+
+      - name: gcloud installieren
+        if: github.event_name == 'push'
+        uses: google-github-actions/setup-gcloud@v3
+
+      # genau das Image hochladen, das oben geprüft wurde
+      - name: Image hochladen
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          echo "$TOKEN" | docker login --username oauth2accesstoken \
+            --password-stdin "https://$REGION-docker.pkg.dev"
+          docker tag gesten-api "$IMAGE"
+          docker push "$IMAGE"
+
+      - name: Neue Version starten
+        if: github.event_name == 'push'
+        run: |
+          gcloud run deploy "$SERVICE" --image="$IMAGE" --region="$REGION" --quiet
+
+      - name: Live-Demo prüfen
+        if: github.event_name == 'push'
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 \
+            --form file=@test.jpg \
+            https://gesten-demo-38074801191.europe-west1.run.app/predict | tee live.json
+          grep --quiet '"detections"' live.json
