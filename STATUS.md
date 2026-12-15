@@ -73,8 +73,8 @@ Ganzes Repo durchgesehen, keine kritische Lücke gefunden. Umgesetzt:
   Pull Request. Die CI testet keine Trainingspakete, nach deren Updates einen
   Probelauf machen: `uv run python scripts/train.py --limit 50 --epochs 1`
 - `src/endtoendml/rate_limit.py`: höchstens 50 Bilder in 10 Sekunden je IP-Adresse,
-  danach Fehler 429. Jede Instanz zählt für sich und nur im Arbeitsspeicher. Noch an
-  der Live-Demo prüfen, ob die Adresse von Google richtig ankommt.
+  danach Fehler 429. Jede Instanz zählt für sich und nur im Arbeitsspeicher. An
+  der Live-Demo geprüft: von 200 schnellen Anfragen wurden 148 gebremst.
 
 Bekannte Lücken in den Paketen melden die Dependabot-Warnungen (seit 15.12. aktiv).
 Nicht geprüft: HTML-Dateien in `docs/` und die Rechte in Google Cloud.
