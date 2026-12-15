@@ -5,13 +5,27 @@ Fr 18.12. erledigt, wir sind drei Tage voraus.
 
 ## Als Nächstes
 
-1. **Cloud wählen** (Entscheidung des Nutzers): Google Cloud Run (Empfehlung) oder
-   Azure Pay-as-you-go. Azure for Students wurde abgelehnt. Beide brauchen eine
-   Karte. Vorher aktuelle Preise prüfen und eine Budget-Warnung einrichten.
-   Cloud Run weicht von `PLAN.md` ab, dort dann anpassen.
-2. Image in die Cloud bringen, öffentliche HTTPS-URL testen, Latenz dort messen
-3. README (mit HaGRID-Nennung und Link, Architekturbild, Demo-GIF) und `LICENSE`
+1. Öffentliche Demo mit der echten Webcam testen (Laptop und Handy)
+2. README (mit HaGRID-Nennung und Link, Architekturbild, Demo-GIF) und `LICENSE`
    (MIT). Erst danach das GitHub-Repo öffentlich machen, es ist noch privat.
+
+## Cloud (Google Cloud Run, seit 15.12.)
+
+- **Demo: https://gesten-demo-38074801191.europe-west1.run.app**
+- Projekt `gesten-demo`, Region `europe-west1`, Dienst `gesten-demo`, 2 vCPU, 2 GiB,
+  höchstens 4 Anfragen je Instanz und 2 Instanzen
+- Antwortzeit vom Laptop aus (30 Anfragen, leeres Testbild, inkl. Netzwerk):
+  Median 277 ms, 90 % unter 341 ms. Kaltstart noch nicht gemessen.
+- Frei pro Monat: 180.000 vCPU-Sekunden, 360.000 GiB-Sekunden, 2 Mio. Anfragen.
+  Mit 2 vCPU und 2 GiB sind das 25 Stunden Rechenzeit, danach ca. 0,19 $/Stunde.
+- Obergrenze `gesten-demo-budget`: 5 €/Monat, nur für Cloud Run, pausiert die Demo
+  (verzögert, ohne Abzug von Guthaben)
+- Testphase: 300 $ bis 16.03.2027. Ohne Upgrade wird danach alles gestoppt.
+- Neue Version (`v2` usw. statt `v1`):
+  1. `gcloud auth print-access-token | sudo docker login -u oauth2accesstoken --password-stdin https://europe-west1-docker.pkg.dev`
+  2. `sudo docker build -t europe-west1-docker.pkg.dev/gesten-demo/gesten/gesten-api:v2 .`
+  3. `sudo docker push europe-west1-docker.pkg.dev/gesten-demo/gesten/gesten-api:v2`
+  4. `gcloud run deploy gesten-demo --image=europe-west1-docker.pkg.dev/gesten-demo/gesten/gesten-api:v2 --region=europe-west1`
 
 ## Erledigt (Di 15.12.)
 
@@ -107,7 +121,5 @@ Fr 18.12. erledigt, wir sind drei Tage voraus.
   erkannt werden, ist noch nicht festgehalten
 - Sehr kleine, weit entfernte Hände: werden teils übersehen, einmal kamen zwei
   Kästen übereinander
-- Aufräumen (nur nach Rückfrage löschen): `models/laptop_abgebrochen.pt`,
-  `models/probelauf.pt`
 - Auf dem Server läuft nichts mehr von uns (MLflow und Tunnel beendet), VPN getrennt.
 - Idee: Backbone teilweise einfrieren (wie torchvision-Standard), falls nötig

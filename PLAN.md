@@ -30,7 +30,7 @@ Referenz-Zielbild: `End-to-End ML-Pipeline.pdf`.
 | Frontend | HTML-Seite: Webcam-Bild alle ~300 ms an `/predict`, Kästen im Browser zeichnen; Bilder werden nicht gespeichert (Hinweis auf der Seite) |
 | Container | Docker-Image mit `champion`-Modell |
 | CI/CD | GitHub Actions: Tests + Image-Build bei jedem Push; Auto-Deploy als Ausbau |
-| Cloud | Azure for Students + Azure Container Apps (Bedingungen vor Einrichtung prüfen) |
+| Cloud | Google Cloud Run, Region `europe-west1` (Belgien). Geändert am 15.12.2026, weil Azure for Students abgelehnt wurde |
 | Werkzeuge | `uv`, `ruff`, `pytest` |
 | Lizenzen | Code: MIT · Modellgewichte: CC BY-SA 4.0 · HaGRID in README und auf der Webseite nennen (Lizenz: CC-BY-SA-4.0-Variante) |
 
@@ -43,7 +43,7 @@ Referenz-Zielbild: `End-to-End ML-Pipeline.pdf`.
 | Mi 16.12. | Evaluation, Registry, ONNX-Export, Latenz messen | Modell mit Alias `champion` in der Registry |
 | Do 17.12. | FastAPI + Webcam-Oberfläche | Live-Erkennung läuft lokal im Browser |
 | Fr 18.12. | Dockerfile + GitHub Actions | Image baut lokal und in CI, Tests grün |
-| Sa 19.12. | Deployment auf Azure Container Apps | Öffentliche HTTPS-URL funktioniert |
+| Sa 19.12. | Deployment auf Google Cloud Run | Öffentliche HTTPS-URL funktioniert |
 | So 20.12. | README mit Architekturbild, Demo-GIF, Puffer | Repo ist vorzeigbar |
 
 ## Nach dem MVP
