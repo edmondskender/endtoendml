@@ -55,4 +55,4 @@ Referenz-Zielbild: `End-to-End ML-Pipeline.pdf`.
 - Schere-Stein-Papier-Spiel (`fist`, `palm`, `peace`)
 - Vergleichslauf ohne Vortraining auf dem Uni-Server
 - Größere Datenmenge (`hagrid-sample-120k-384p`)
-- Automatisches Deployment aus GitHub Actions
+- ~~Automatisches Deployment aus GitHub Actions~~ (erledigt am 15.12.2026)

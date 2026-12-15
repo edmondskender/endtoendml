@@ -1,0 +1,12 @@
+[
+  {
+    "name": "alte-images-loeschen",
+    "action": { "type": "Delete" },
+    "condition": { "tagState": "any" }
+  },
+  {
+    "name": "neueste-behalten",
+    "action": { "type": "Keep" },
+    "mostRecentVersions": { "keepCount": 9 }
+  }
+]

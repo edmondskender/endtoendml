@@ -22,9 +22,9 @@ nicht gespeichert.
 | Daten | Download-Skript mit Prüfsumme. Das Training bricht ab, wenn sich die Daten geändert haben. |
 | Training | PyTorch, jeder Lauf mit Parametern, Metriken und Daten-Fingerabdruck in MLflow |
 | Freigabe | Ein Modell wird in der MLflow-Registry nur `champion`, wenn mAP@0.5 ≥ 0,40 und die CPU-Latenz unter 300 ms liegt. |
-| Auslieferung | ONNX-Modell und FastAPI in einem Docker-Image, ohne PyTorch |
-| CI | GitHub Actions prüft bei jedem Push Codestil und Tests, baut das Image und schickt ein Testbild durch den Container. |
-| Betrieb | Google Cloud Run. Das Deployment wird bisher von Hand gestartet. |
+| Auslieferung | Das freigegebene Modell liegt auf Hugging Face. Es kommt mit FastAPI in ein Docker-Image, ohne PyTorch. |
+| CI/CD | GitHub Actions prüft bei jedem Push Codestil und Tests, baut das Image und schickt ein Testbild durch den Container. Nur wenn alles besteht, geht bei einem Push auf `main` genau dieses Image online. |
+| Betrieb | Google Cloud Run. GitHub meldet sich dort mit kurzlebigen Ausweisen an (Workload Identity Federation), ein gespeichertes Passwort gibt es nicht. |
 
 ## Modell
 

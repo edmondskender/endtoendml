@@ -24,11 +24,16 @@ Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
 - Obergrenze `gesten-demo-budget`: 5 €/Monat, nur für Cloud Run, pausiert die Demo
   (verzögert, ohne Abzug von Guthaben)
 - Testphase: 300 $ bis 16.03.2027. Ohne Upgrade wird danach alles gestoppt.
-- Neue Version (`v2` usw. statt `v1`):
-  1. `gcloud auth print-access-token | sudo docker login -u oauth2accesstoken --password-stdin https://europe-west1-docker.pkg.dev`
-  2. `sudo docker build -t europe-west1-docker.pkg.dev/gesten-demo/gesten/gesten-api:v2 .`
-  3. `sudo docker push europe-west1-docker.pkg.dev/gesten-demo/gesten/gesten-api:v2`
-  4. `gcloud run deploy gesten-demo --image=europe-west1-docker.pkg.dev/gesten-demo/gesten/gesten-api:v2 --region=europe-west1`
+- **Deployment läuft automatisch:** Jeder Push auf `main` geht nach bestandenen Tests
+  online (`ci.yml`). Das Image heißt wie der Commit.
+- Anmeldung ohne Passwort: Dienstkonto `github-deploy`, Pool `github`, Anbieter
+  `endtoendml`. Erlaubt sind nur die Repo-Nummer 1498412597 und `main`. Wird das Repo
+  neu angelegt, muss die Nummer bei Google angepasst werden.
+- Zurück zur vorigen Version: `gcloud run revisions list --service=gesten-demo --region=europe-west1`,
+  dann `gcloud run services update-traffic gesten-demo --region=europe-west1 --to-revisions=<Name>=100`.
+  Danach bekommen neue Versionen erst wieder Besucher mit `--to-latest` statt `--to-revisions`.
+- Alte Images: Regel in `deploy/aufraeumen.json`, behält die neuesten 9 Einträge
+  (3 je Version, also 3 Versionen)
 
 ## Erledigt (Di 15.12.)
 
@@ -82,7 +87,7 @@ Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
    mit `--train-run <Name>`)
 2. `upload_model.py --upload`
 3. In `ci.yml` Version in `MODEL_URL` und `MODEL_SHA256` anpassen
-4. Image neu bauen
+4. Pushen, dann geht die neue Version automatisch online
 
 ## Erledigt (Mo 14.12.)
 
