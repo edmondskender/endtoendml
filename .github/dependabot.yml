@@ -1,0 +1,23 @@
+# Dependabot schlägt einmal im Monat Updates als Pull Request vor.
+# Übernommen wird nichts von selbst.
+version: 2
+updates:
+  # Actions in ci.yml: passt Hash und Versionskommentar an
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Python-Pakete aus pyproject.toml und uv.lock
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      # kleine Updates zusammen, große Versionssprünge einzeln
+      python-pakete:
+        patterns: ["*"]
+        update-types: [minor, patch]
