@@ -6,8 +6,11 @@ Fr 18.12. erledigt, wir sind drei Tage voraus.
 ## Als Nächstes
 
 1. Öffentliche Demo mit der echten Webcam testen (Laptop und Handy)
-2. README (mit HaGRID-Nennung und Link, Architekturbild, Demo-GIF) und `LICENSE`
-   (MIT). Erst danach das GitHub-Repo öffentlich machen, es ist noch privat.
+2. Demo-GIF aufnehmen, nach `docs/demo.gif` legen und in der README einbinden
+   (Platzhalter ist als Kommentar drin). README, `LICENSE` und Architekturbild
+   (`docs/pipeline.png`, Quelle `docs/pipeline.html`) sind fertig.
+3. Vor dem Veröffentlichen des GitHub-Repos: Uni-Kennung und Serveradresse aus
+   dieser Datei **und aus der Git-Historie** entfernen. Das Repo ist noch privat.
 
 ## Cloud (Google Cloud Run, seit 15.12.)
 
