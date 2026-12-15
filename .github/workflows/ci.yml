@@ -21,10 +21,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Code holen
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: uv installieren
-        uses: astral-sh/setup-uv@v10.4.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.13"
 
@@ -41,26 +41,18 @@ jobs:
         run: uv run --no-sync pytest
 
   image:
-    name: Docker-Image und Deployment
+    name: Docker-Image
     # erst wenn die Tests grün sind
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read
-      # GitHub darf einen kurzlebigen Ausweis für Google Cloud ausstellen
-      id-token: write
     env:
-      SERVICE: gesten-demo
-      REGION: europe-west1
-      # jede Version heißt wie ihr Commit
-      IMAGE: europe-west1-docker.pkg.dev/gesten-demo/gesten/gesten-api:${{ github.sha }}
       # bei einem neuen Modell beide Zeilen anpassen
       MODEL_URL: https://huggingface.co/edmondskender/gesten-detektor/resolve/v1/model.onnx
       MODEL_SHA256: 05413e6600ca2281e983d7fc0d3286f1c4da974eb89f4e72eb4d3abdf38a574a
     steps:
       - name: Code holen
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # das Modell liegt nicht im Git, die Prüfsumme sichert die richtige Datei
       - name: Modell von Hugging Face laden
@@ -94,12 +86,55 @@ jobs:
         if: failure()
         run: docker logs gesten
 
-      # Ab hier wird ausgeliefert: nur bei einem Push auf main, nie bei Pull Requests.
-      # Google lässt nur dieses Repo und nur main herein, ein Passwort gibt es nicht.
+      # jeder Job läuft auf einem frischen Rechner, deshalb das Image als Datei weitergeben
+      - name: Geprüftes Image speichern
+        if: github.event_name == 'push'
+        run: |
+          docker save --output image.tar gesten-api
+          gzip -1 image.tar
+
+      - name: Image an das Deployment weitergeben
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: |
+            image.tar.gz
+            test.jpg
+          if-no-files-found: error
+          # schon gepackt, nach einem Tag löscht GitHub die Datei
+          compression-level: 0
+          retention-days: 1
+
+  # Nur bei einem Push auf main, nie bei Pull Requests. Google lässt nur dieses Repo
+  # und nur main herein, ein Passwort gibt es nicht.
+  deploy:
+    name: Deployment
+    # erst wenn das Image gebaut und geprüft ist
+    needs: image
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # nur dieser Job bekommt einen kurzlebigen Ausweis für Google Cloud
+      id-token: write
+    env:
+      SERVICE: gesten-demo
+      REGION: europe-west1
+      # jede Version heißt wie ihr Commit
+      IMAGE: europe-west1-docker.pkg.dev/gesten-demo/gesten/gesten-api:${{ github.sha }}
+    steps:
+      - name: Geprüftes Image holen
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+
+      - name: Image laden
+        run: docker load --input image.tar.gz
+
       - name: Bei Google Cloud anmelden
         id: auth
-        if: github.event_name == 'push'
-        uses: google-github-actions/auth@v3
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           project_id: gesten-demo
           workload_identity_provider: projects/38074801191/locations/global/workloadIdentityPools/github/providers/endtoendml
@@ -107,12 +142,10 @@ jobs:
           token_format: access_token
 
       - name: gcloud installieren
-        if: github.event_name == 'push'
-        uses: google-github-actions/setup-gcloud@v3
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
 
-      # genau das Image hochladen, das oben geprüft wurde
+      # genau das Image hochladen, das der Job davor geprüft hat
       - name: Image hochladen
-        if: github.event_name == 'push'
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
@@ -122,12 +155,10 @@ jobs:
           docker push "$IMAGE"
 
       - name: Neue Version starten
-        if: github.event_name == 'push'
         run: |
           gcloud run deploy "$SERVICE" --image="$IMAGE" --region="$REGION" --quiet
 
       - name: Live-Demo prüfen
-        if: github.event_name == 'push'
         run: |
           curl --fail --silent --show-error --retry 5 --retry-delay 3 \
             --form file=@test.jpg \
