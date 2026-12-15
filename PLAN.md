@@ -44,7 +44,7 @@ Referenz-Zielbild: `End-to-End ML-Pipeline.pdf`.
 | Do 17.12. | FastAPI + Webcam-Oberfläche | Live-Erkennung läuft lokal im Browser |
 | Fr 18.12. | Dockerfile + GitHub Actions | Image baut lokal und in CI, Tests grün |
 | Sa 19.12. | Deployment auf Google Cloud Run | Öffentliche HTTPS-URL funktioniert |
-| So 20.12. | README mit Architekturbild, Demo-GIF, Puffer | Repo ist vorzeigbar |
+| So 20.12. | README mit Architekturbild, Puffer | Repo ist vorzeigbar |
 
 ## Nach dem MVP
 

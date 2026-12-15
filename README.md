@@ -13,9 +13,6 @@ Nach einer Pause kann der erste Aufruf etwas länger dauern, weil der Server ers
 startet. Webcam-Bilder werden nur zur Erkennung an den Server geschickt und dort
 nicht gespeichert.
 
-<!-- Demo-GIF: nach docs/demo.gif legen und diese Zeile ersetzen durch
-![Live-Erkennung im Browser](docs/demo.gif) -->
-
 ## Architektur
 
 ![Aus Gestenbildern entsteht ein geprüftes Modell, das in einem Docker-Image auf Google Cloud Run läuft und Webcam-Bilder aus dem Browser auswertet](docs/pipeline.png)
