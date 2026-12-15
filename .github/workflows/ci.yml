@@ -1,0 +1,37 @@
+name: CI
+
+# bei jedem Push auf main und bei jedem Pull Request
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# der Workflow darf den Code nur lesen
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      - name: uv installieren
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.13"
+
+      # ohne PyTorch und MLflow, die Tests brauchen beides nicht
+      - name: Pakete installieren
+        run: uv sync --locked --no-group train
+
+      - name: Codestil prüfen
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+
+      - name: Tests ausführen
+        run: uv run --no-sync pytest
