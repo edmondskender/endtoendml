@@ -11,4 +11,8 @@ export default defineConfig({
       "@": resolve(import.meta.dirname, "./src"),
     },
   },
+  server: {
+    // beim Entwickeln gehen Anfragen an die lokale API (uvicorn)
+    proxy: { "/predict": "http://127.0.0.1:8000" },
+  },
 })
