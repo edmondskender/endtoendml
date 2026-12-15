@@ -110,7 +110,7 @@ export function LiveDetection() {
   return (
     <section className="flex flex-col gap-4">
       {/* Video und Zeichenfläche liegen genau übereinander */}
-      <div className="relative min-h-60 overflow-hidden rounded-xl bg-muted">
+      <div className="relative min-h-60 overflow-hidden rounded-xl bg-primary">
         <video
           ref={videoRef}
           autoPlay
@@ -122,7 +122,7 @@ export function LiveDetection() {
       </div>
       <div className="flex items-center gap-4">
         <Button
-          size="lg"
+          size="xl"
           disabled={camera.starting}
           onClick={stream ? camera.stop : camera.start}
         >

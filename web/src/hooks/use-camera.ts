@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 function stopTracks(stream: MediaStream) {
   stream.getTracks().forEach((track) => track.stop())
@@ -18,10 +18,29 @@ export function useCamera() {
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const mounted = useRef(false)
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
   // Kamera auch dann ausschalten, wenn die Ansicht verschwindet
   useEffect(() => {
     if (!stream) return
-    return () => stopTracks(stream)
+    // zum Beispiel, wenn die Webcam abgezogen wird
+    const onEnded = () => {
+      setStream(null)
+      setError("Die Kamera wurde getrennt.")
+    }
+    const tracks = stream.getTracks()
+    tracks.forEach((track) => track.addEventListener("ended", onEnded))
+    return () => {
+      tracks.forEach((track) => track.removeEventListener("ended", onEnded))
+      stopTracks(stream)
+    }
   }, [stream])
 
   const start = useCallback(async () => {
@@ -30,16 +49,17 @@ export function useCamera() {
     try {
       // ohne HTTPS (außer auf localhost) gibt es mediaDevices nicht
       if (!navigator.mediaDevices) throw new Error("die Seite braucht HTTPS")
-      setStream(
-        await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: "user",
-            width: { ideal: 640 },
-            height: { ideal: 480 },
-          },
-          audio: false,
-        })
-      )
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: "user",
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+        },
+        audio: false,
+      })
+      // die Ansicht kann inzwischen verschwunden sein
+      if (mounted.current) setStream(stream)
+      else stopTracks(stream)
     } catch (error) {
       setError(describeError(error))
     } finally {

@@ -25,11 +25,16 @@ export function randomMove(random: () => number = Math.random): Move {
   return MOVES[Math.floor(random() * MOVES.length)]
 }
 
+// Der Fund, bei dem das Modell am sichersten ist
+export function bestDetection(detections: Detection[]): Detection | null {
+  if (detections.length === 0) return null
+  return detections.reduce((a, b) => (b.score > a.score ? b : a))
+}
+
 // Liest den Zug aus einem Bild. Es zählt der sicherste Fund, null = kein gültiger Zug.
 export function readMove(detections: Detection[]): Move | null {
-  if (detections.length === 0) return null
-  const best = detections.reduce((a, b) => (b.score > a.score ? b : a))
-  return MOVE_BY_LABEL.get(best.label) ?? null
+  const best = bestDetection(detections)
+  return best ? (MOVE_BY_LABEL.get(best.label) ?? null) : null
 }
 
 // Der Zug muss auf mehr als der Hälfte aller Bilder zu sehen sein, sonst null
