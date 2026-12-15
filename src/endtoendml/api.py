@@ -7,6 +7,7 @@ from typing import BinaryIO
 
 from fastapi import FastAPI, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel
 
@@ -14,7 +15,8 @@ from endtoendml.detector import Detection, Detector
 from endtoendml.rate_limit import RateLimiter, client_key
 
 MODEL_PATH = Path(os.environ.get("MODEL_PATH", "models/detector.onnx"))
-INDEX_PATH = Path("web-alt/index.html")
+# entsteht mit "npm --prefix web run build" und liegt nicht im Git
+WEB_DIR = Path("web/dist")
 # Ab 1 MB würde Starlette den Upload auf der Festplatte zwischenspeichern.
 # Webcam-Bilder sollen aber nur im Arbeitsspeicher liegen.
 MAX_BYTES = 1_000_000
@@ -78,7 +80,9 @@ def read_image(file: BinaryIO) -> Image.Image:
 
 @app.get("/", include_in_schema=False)
 def index() -> FileResponse:
-    return FileResponse(INDEX_PATH)
+    # Der Browser fragt jedes Mal nach, ob die Seite noch aktuell ist. Eine alte
+    # Seite würde nach einem Deployment auf Dateien zeigen, die es nicht mehr gibt.
+    return FileResponse(WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/health")
@@ -91,3 +95,8 @@ def health() -> dict[str, str]:
 def predict(request: Request, file: UploadFile) -> PredictResponse:
     image = read_image(file.file)
     return PredictResponse(detections=request.app.state.detector.predict(image))
+
+
+# Skripte, Stile und Schriften der Webseite. Muss nach den Adressen oben stehen, weil
+# "/" auf alles passt. Ohne check_dir startet die API auch ohne gebautes Frontend.
+app.mount("/", StaticFiles(directory=WEB_DIR, check_dir=False), name="web")

@@ -33,11 +33,16 @@ def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}
 
 
-def test_index_serves_page(client):
+def test_index_serves_page(client, tmp_path, monkeypatch):
+    # das gebaute Frontend liegt nicht im Git, deshalb eine eigene kleine Seite
+    (tmp_path / "index.html").write_text("Testseite")
+    monkeypatch.setattr("endtoendml.api.WEB_DIR", tmp_path)
+
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "Webcam starten" in response.text
+    assert response.text == "Testseite"
+    assert response.headers["cache-control"] == "no-cache"
 
 
 def test_predict_returns_detections(client):

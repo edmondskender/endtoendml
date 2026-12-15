@@ -3,6 +3,9 @@
 !pyproject.toml
 !uv.lock
 !src/
-!web-alt/
+!web/
 !models/champion/model.onnx
 **/__pycache__/
+# beides entsteht im Image neu
+web/node_modules/
+web/dist/

@@ -450,7 +450,7 @@ export function Game({
         <Button
           size="xl"
           variant="secondary"
-          className="absolute top-13 right-3 z-20 landscape:right-6 landscape:not-short:top-auto landscape:not-short:bottom-5"
+          className="absolute top-13 right-3 z-20 landscape:top-auto landscape:right-6 landscape:bottom-5 short:top-13 short:bottom-auto"
           onClick={() => dispatch({ type: "pause" })}
         >
           Pause
