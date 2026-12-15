@@ -1,7 +1,8 @@
 # Daten
 /data/
 
-# Modellgewichte
+# Modellgewichte und erzeugte Dateien
+/models/
 *.pt
 *.pth
 *.onnx
