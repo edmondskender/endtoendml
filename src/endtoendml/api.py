@@ -11,6 +11,7 @@ from PIL import Image
 from pydantic import BaseModel
 
 from endtoendml.detector import Detection, Detector
+from endtoendml.rate_limit import RateLimiter, client_key
 
 MODEL_PATH = Path(os.environ.get("MODEL_PATH", "models/detector.onnx"))
 INDEX_PATH = Path("web/index.html")
@@ -20,6 +21,8 @@ MAX_BYTES = 1_000_000
 MAX_PIXELS = 4_000_000  # kleine Dateien können riesige Bilder enthalten
 # Extrem schmale Bilder schrumpfen im Modell auf 0 Pixel Breite, dann bricht es ab.
 MAX_ASPECT_RATIO = 10
+# Die Webseite schickt höchstens rund 33 Bilder in 10 Sekunden.
+limiter = RateLimiter(max_requests=50, window_seconds=10)
 
 
 class PredictResponse(BaseModel):
@@ -45,6 +48,18 @@ async def limit_upload_size(request: Request, call_next):
             return JSONResponse({"detail": "Content-Length fehlt"}, status_code=411)
         if int(length) > MAX_BYTES:
             return JSONResponse({"detail": "Bild ist zu groß"}, status_code=413)
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def limit_requests(request: Request, call_next):
+    """Bremst Besucher, die sehr viele Bilder schicken, bevor das Modell rechnet."""
+    if request.method == "POST" and not limiter.allow(client_key(request)):
+        return JSONResponse(
+            {"detail": "Zu viele Anfragen, bitte kurz warten"},
+            status_code=429,
+            headers={"Retry-After": str(limiter.window_seconds)},
+        )
     return await call_next(request)
 
 

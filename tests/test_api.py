@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from endtoendml.api import MAX_BYTES, app
+from endtoendml.api import MAX_BYTES, app, limiter
 from endtoendml.detector import Detection
 
 
@@ -19,6 +19,7 @@ class FakeDetector:
 def client():
     # ohne "with" läuft der Start-Code nicht, es wird also kein Modell geladen
     app.state.detector = FakeDetector()
+    limiter.reset()  # jeder Test fängt bei null an
     return TestClient(app)
 
 
@@ -63,3 +64,24 @@ def test_predict_rejects_bad_files(client, content, status):
     response = client.post("/predict", files={"file": content})
 
     assert response.status_code == status
+
+
+def test_predict_limits_requests_per_visitor(client, monkeypatch):
+    monkeypatch.setattr(limiter, "max_requests", 2)
+    # feste Uhrzeit, damit kein neuer Zeitabschnitt dazwischenkommt
+    monkeypatch.setattr("endtoendml.rate_limit.time.monotonic", lambda: 0.0)
+
+    def post(forwarded_for):
+        return client.post(
+            "/predict",
+            files={"file": image_bytes(40, 20)},
+            headers={"X-Forwarded-For": forwarded_for},
+        ).status_code
+
+    # vorne erfundene Adressen helfen nicht, es zählt die letzte
+    assert post("1.1.1.1, 203.0.113.5") == 200
+    assert post("2.2.2.2, 203.0.113.5") == 200
+    assert post("3.3.3.3, 203.0.113.5") == 429
+    # andere Besucher und die übrigen Seiten sind nicht betroffen
+    assert post("203.0.113.6") == 200
+    assert client.get("/health").status_code == 200

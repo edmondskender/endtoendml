@@ -64,7 +64,7 @@ Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
 
 ## Sicherheitsprüfung (Di 15.12.)
 
-Ganzes Repo durchgesehen, keine kritische Lücke gefunden. Umgesetzt, CI ist grün:
+Ganzes Repo durchgesehen, keine kritische Lücke gefunden. Umgesetzt:
 
 - Actions in `ci.yml` auf feste Commit-Hashes gesetzt, Deployment in eigenem Job
 - `api.py` lehnt Bilder mit einem Seitenverhältnis über 1:10 mit Fehler 400 ab.
@@ -72,13 +72,12 @@ Ganzes Repo durchgesehen, keine kritische Lücke gefunden. Umgesetzt, CI ist gr�
 - `.github/dependabot.yml`: einmal im Monat Updates für Actions und Python-Pakete als
   Pull Request. Die CI testet keine Trainingspakete, nach deren Updates einen
   Probelauf machen: `uv run python scripts/train.py --limit 50 --epochs 1`
+- `src/endtoendml/rate_limit.py`: höchstens 50 Bilder in 10 Sekunden je IP-Adresse,
+  danach Fehler 429. Jede Instanz zählt für sich und nur im Arbeitsspeicher. Noch an
+  der Live-Demo prüfen, ob die Adresse von Google richtig ankommt.
 
-Bewusst zurückgestellt: Begrenzung der Anfragen pro Besucher. Für die Demo reichen
-2 Instanzen und das Budget, nachrüsten bei vielen Besuchern oder Missbrauch.
-
-Nicht geprüft: bekannte Lücken in den Paketen (übernehmen die Dependabot-Warnungen,
-sobald sie in den GitHub-Einstellungen aktiv sind), HTML-Dateien in `docs/`,
-Rechte in Google Cloud.
+Bekannte Lücken in den Paketen melden die Dependabot-Warnungen (seit 15.12. aktiv).
+Nicht geprüft: HTML-Dateien in `docs/` und die Rechte in Google Cloud.
 
 ## Champion-Modell
 
