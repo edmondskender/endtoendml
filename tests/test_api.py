@@ -55,6 +55,8 @@ def test_predict_returns_detections(client):
         (image_bytes(200, 200)[:60], 400),  # abgeschnittene Datei
         (b"x" * (MAX_BYTES + 1), 413),
         (image_bytes(3000, 3000), 413),  # kleine Datei, aber zu viele Pixel
+        (image_bytes(1, 11), 400),  # zu schmal
+        (image_bytes(11, 1), 400),  # zu flach
     ],
 )
 def test_predict_rejects_bad_files(client, content, status):

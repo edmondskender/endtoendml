@@ -18,6 +18,8 @@ INDEX_PATH = Path("web/index.html")
 # Webcam-Bilder sollen aber nur im Arbeitsspeicher liegen.
 MAX_BYTES = 1_000_000
 MAX_PIXELS = 4_000_000  # kleine Dateien können riesige Bilder enthalten
+# Extrem schmale Bilder schrumpfen im Modell auf 0 Pixel Breite, dann bricht es ab.
+MAX_ASPECT_RATIO = 10
 
 
 class PredictResponse(BaseModel):
@@ -52,6 +54,8 @@ def read_image(file: BinaryIO) -> Image.Image:
         # die Größe steht am Dateianfang, das Bild ist hier noch nicht entpackt
         if image.width * image.height > MAX_PIXELS:
             raise HTTPException(413, "Bild hat zu viele Pixel")
+        if max(image.size) > MAX_ASPECT_RATIO * min(image.size):
+            raise HTTPException(400, "Bild ist zu schmal")
         return image.convert("RGB")
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
         raise HTTPException(400, "Datei ist kein lesbares JPEG oder PNG") from error
