@@ -52,7 +52,7 @@ Referenz-Zielbild: `End-to-End ML-Pipeline.pdf`.
 - Drift-Erkennung (z. B. Helligkeit der Bilder, Konfidenzen)
 - Retraining-Schleife
 - WebSocket statt HTTP-Polling
-- Schere-Stein-Papier-Spiel (`fist`, `palm`, `peace`): in Arbeit, siehe unten
+- ~~Schere-Stein-Papier-Spiel (`fist`, `palm`, `peace`)~~ (erledigt am 16.12.2026, siehe unten)
 - Vergleichslauf ohne Vortraining auf dem Uni-Server
 - Größere Datenmenge (`hagrid-sample-120k-384p`)
 - ~~Automatisches Deployment aus GitHub Actions~~ (erledigt am 15.12.2026)

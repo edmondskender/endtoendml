@@ -1,23 +1,18 @@
 # Stand
 
-Zuletzt aktualisiert: Mi 16.12.2026. Das MVP ist fertig und online. Der Ausbau
-Schere-Stein-Papier ist auf dem Branch `schere-stein-papier` fertig gebaut, aber noch
-nicht auf `main`: Die Demo zeigt bis zum Merge die alte Seite.
+Zuletzt aktualisiert: Mi 16.12.2026. Das MVP und der Ausbau Schere-Stein-Papier sind
+fertig, auf `main` und online.
 
 ## Als Nächstes
 
-1. Branch pushen und Pull Request öffnen. Dabei läuft die geänderte CI zum ersten Mal.
-2. Nach grüner CI auf `main` mergen, das bringt das Spiel automatisch online.
-3. Live-Demo am Laptop und am Handy ausprobieren.
-
-Weitere Ausbau-Ideen stehen in `PLAN.md` unter „Nach dem MVP“. Vor dem 16.03.2027 entscheiden, ob das
-Google-Cloud-Konto auf ein bezahltes umgestellt wird, sonst geht die Demo offline.
+Nächsten Ausbau aussuchen: Ideen stehen in `PLAN.md` unter „Nach dem MVP“.
+Vor dem 16.03.2027 entscheiden, ob das Google-Cloud-Konto auf ein bezahltes umgestellt wird, sonst geht die Demo offline.
 
 Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
 
 ## Schere-Stein-Papier (Mi 16.12.)
 
-Schritte 1 bis 6 aus `PLAN.md` sind fertig, von Schritt 7 fehlt der Merge.
+Alle 7 Schritte aus `PLAN.md` sind fertig, gemergt mit Pull Request 1.
 
 - `web/`: React-Seite mit Spiel und Live-Erkennung, Aufbau und Befehle in `web/README.md`.
   Die alte HTML-Seite ist gelöscht und liegt nur noch in der Git-Historie.
@@ -36,7 +31,8 @@ Noch offen:
 - Zeit nach „Schnuck“ (`HAND_MS` in `web/src/components/game.tsx`, 400 ms): Im Container
   am Laptop reichten in allen 7 protokollierten Runden die ersten zwei Bilder. Am Handy
   noch prüfen.
-- Kaltstart auf Cloud Run: Der Browser wartet höchstens 20 s auf eine Antwort.
+- Kaltstart auf Cloud Run: Ein Aufruf nach einer Pause dauerte 8 s (einmal gemessen,
+  alte Version). Der Browser wartet höchstens 20 s auf eine Erkennung.
 - Einmal ging das Spiel im Test von selbst in die Pause, vermutlich war der Tab verdeckt.
 
 ## Cloud (Google Cloud Run, seit 15.12.)
@@ -46,7 +42,7 @@ Noch offen:
 - Projekt `gesten-demo`, Region `europe-west1`, Dienst `gesten-demo`, 2 vCPU, 2 GiB,
   höchstens 4 Anfragen je Instanz und 2 Instanzen
 - Antwortzeit vom Laptop aus (30 Anfragen, leeres Testbild, inkl. Netzwerk):
-  Median 277 ms, 90 % unter 341 ms. Kaltstart noch nicht gemessen.
+  Median 277 ms, 90 % unter 341 ms. Kaltstart: siehe oben.
 - Frei pro Monat: 180.000 vCPU-Sekunden, 360.000 GiB-Sekunden, 2 Mio. Anfragen.
   Mit 2 vCPU und 2 GiB sind das 25 Stunden Rechenzeit, danach ca. 0,19 $/Stunde.
 - Obergrenze `gesten-demo-budget`: 5 €/Monat, nur für Cloud Run, pausiert die Demo
