@@ -14,7 +14,7 @@ from endtoendml.detector import Detection, Detector
 from endtoendml.rate_limit import RateLimiter, client_key
 
 MODEL_PATH = Path(os.environ.get("MODEL_PATH", "models/detector.onnx"))
-INDEX_PATH = Path("web/index.html")
+INDEX_PATH = Path("web-alt/index.html")
 # Ab 1 MB würde Starlette den Upload auf der Festplatte zwischenspeichern.
 # Webcam-Bilder sollen aber nur im Arbeitsspeicher liegen.
 MAX_BYTES = 1_000_000

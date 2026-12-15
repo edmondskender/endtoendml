@@ -18,7 +18,7 @@ WORKDIR /app
 COPY --from=builder /app/.venv .venv
 COPY models/champion/model.onnx models/champion/model.onnx
 COPY src/ src/
-COPY web/ web/
+COPY web-alt/ web-alt/
 
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONPATH=/app/src \
