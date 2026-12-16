@@ -15,7 +15,8 @@ const MOVE_BY_LABEL = new Map<string, Move>([
   ["peace", "scissors"],
 ])
 
-const BEATS: Record<Move, Move> = {
+// welcher Zug welchen schlägt
+export const BEATS: Record<Move, Move> = {
   rock: "scissors",
   paper: "rock",
   scissors: "paper",

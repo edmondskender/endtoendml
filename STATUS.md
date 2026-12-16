@@ -10,6 +10,22 @@ Vor dem 16.03.2027 entscheiden, ob das Google-Cloud-Konto auf ein bezahltes umge
 
 Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
 
+## Lernender Computer (Mi 16.12.)
+
+Branch `claude/eager-ride-1q9wnc`, Pull Request offen. Plan in `PLAN.md` unter
+„Ausbau: Lernender Computer“.
+
+- `web/src/lib/bot.ts`: Vorhersage per Markov-Kette, 20 % Zufall
+- `web/src/lib/memory.ts`: letzte 200 Runden in `localStorage`, Fehler werden abgefangen
+- Oberfläche: „Spielt noch zufällig“ / „Lernt aus deinen letzten N Zügen“ beim Countdown,
+  am Ende „Der Computer kennt N Züge von dir. Vergessen“
+- Geprüft: 50 Vitest-Tests, Lint, Typen. Im Browser mit Fake-Kamera und vorgetäuschtem
+  `/predict` ganze Partien gespielt (Laptop und 375×667), Neuladen und Vergessen getestet.
+- Simulation (3000 Durchläufe, Anteil gewonnener Runden des Computers nach 20 Runden):
+  gegen Zufall 34 %, gegen „immer Stein“ 81 %, gegen „Sieg bleiben, Niederlage wechseln“
+  41 %, nach 50 Runden 62 %.
+- Noch offen: mit echter Webcam spielen
+
 ## Schere-Stein-Papier (Mi 16.12.)
 
 Alle 7 Schritte aus `PLAN.md` sind fertig, gemergt mit Pull Request 1.

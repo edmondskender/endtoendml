@@ -9,7 +9,8 @@ import {
 import { MATERIALS, MOVE_NAMES, MoveShape } from "@/components/move-shape"
 import { ShotPreview } from "@/components/shot-preview"
 import { Button } from "@/components/ui/button"
-import { matchWinner, randomMove, type Move, type Score } from "@/lib/game"
+import { botMove, MIN_SEEN, type Memory } from "@/lib/bot"
+import { matchWinner, type Move, type Score } from "@/lib/game"
 import {
   COUNTDOWN,
   matchReducer,
@@ -18,6 +19,7 @@ import {
   type Match,
   type Round,
 } from "@/lib/match"
+import { loadMemory, saveMemory } from "@/lib/memory"
 import { captureFrame, predict } from "@/lib/predict"
 import { cn } from "@/lib/utils"
 
@@ -181,6 +183,12 @@ function RoundHistory({ rounds }: { rounds: Round[] }) {
   )
 }
 
+// Zeigt, ob der Computer schon aus deinen Zügen lernt
+function BotStatus({ memory }: { memory: Memory }) {
+  if (memory.length < MIN_SEEN) return <p>Spielt noch zufällig</p>
+  return <p>Lernt aus deinen letzten {memory.length} Zügen</p>
+}
+
 type HalfProps = {
   name: string
   side: "you" | "computer"
@@ -245,10 +253,13 @@ export function Game({
   onQuit: () => void
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [match, dispatch] = useReducer(matchReducer, null, () =>
-    newMatch(randomMove())
-  )
-  const { phase, score, rounds } = match
+  const [match, dispatch] = useReducer(matchReducer, null, () => {
+    const memory = loadMemory()
+    return newMatch(botMove(memory), memory)
+  })
+  const { phase, score, rounds, memory } = match
+
+  useEffect(() => saveMemory(memory), [memory])
 
   useEffect(() => {
     const video = videoRef.current!
@@ -262,7 +273,8 @@ export function Game({
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-    const next = () => dispatch({ type: "next", computer: randomMove() })
+    // der nächste Zug steht fest, bevor der Countdown beginnt
+    const next = () => dispatch({ type: "next", computer: botMove(memory) })
     const fail = (error: unknown) => {
       if (signal.aborted) return
       const message = error instanceof Error ? error.message : String(error)
@@ -299,7 +311,8 @@ export function Game({
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [phase])
+    // das Gedächtnis ändert sich nur zusammen mit der Phase oder nach Spielende
+  }, [phase, memory])
 
   // Solange die Runde von selbst weiterläuft, lässt sie sich anhalten
   const running = !["error", "paused", "over"].includes(phase.name)
@@ -360,7 +373,7 @@ export function Game({
             size="xl"
             variant={shown[side] === "paper" ? "default" : "secondary"}
             onClick={() =>
-              dispatch({ type: "restart", computer: randomMove() })
+              dispatch({ type: "restart", computer: botMove(memory) })
             }
           >
             Noch eine Partie
@@ -369,6 +382,20 @@ export function Game({
             Beenden
           </Button>
         </div>
+        {memory.length > 0 && (
+          <p>
+            Der Computer kennt{" "}
+            {memory.length === 1 ? "einen Zug" : `${memory.length} Züge`} von
+            dir.{" "}
+            <Button
+              variant="quiet"
+              className="h-auto p-0 text-base"
+              onClick={() => dispatch({ type: "forget" })}
+            >
+              Vergessen
+            </Button>
+          </p>
+        )}
       </>
     )
   }
@@ -430,7 +457,10 @@ export function Game({
           strip={strip}
         >
           {(phase.name === "count" || phase.name === "evaluate") && (
-            <p className="text-lg">Hat sich schon entschieden</p>
+            <>
+              <p className="text-lg">Hat sich schon entschieden</p>
+              <BotStatus memory={memory} />
+            </>
           )}
           {winnerContent("computer")}
         </Half>
@@ -440,7 +470,9 @@ export function Game({
         <Strip>
           <StripContent
             match={match}
-            onResume={() => dispatch({ type: "next", computer: randomMove() })}
+            onResume={() =>
+              dispatch({ type: "next", computer: botMove(memory) })
+            }
             onQuit={onQuit}
           />
         </Strip>

@@ -38,13 +38,15 @@ Die Seite läuft auf <http://localhost:5173> und übernimmt Änderungen sofort. 
 |---|---|
 | `src/lib/game.ts` | Spielregeln: Zug erkennen, Mehrheit, Gewinner, Punkte |
 | `src/lib/match.ts` | Ablauf einer Partie vom Countdown bis zum Ende |
+| `src/lib/bot.ts` | Zug des Computers: lernt aus deinen bisherigen Zügen |
+| `src/lib/memory.ts` | Gedächtnis des Computers im Browser speichern (`localStorage`) |
 | `src/lib/predict.ts` | Webcam-Bild verkleinern und an die API schicken |
 | `src/hooks/use-camera.ts` | Kamera ein- und ausschalten |
 | `src/components/start-screen.tsx` | Startseite |
 | `src/components/game.tsx` | Spieloberfläche, oben stehen die Zeiten als Konstanten |
 | `src/components/live-detection.tsx` | Live-Erkennung mit Kästen |
 | `src/components/ui/` | Komponenten von shadcn/ui |
-| `tests/` | Tests für `game.ts` und `match.ts` |
+| `tests/` | Tests für `game.ts`, `match.ts`, `bot.ts` und `memory.ts` |
 
 Eine weitere shadcn-Komponente hinzufügen (im Ordner `web/`):
 

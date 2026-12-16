@@ -18,8 +18,17 @@ nicht gespeichert.
 
 ✊ ist Stein, ✋ ist Papier, ✌️ ist Schere. Wer zuerst drei Punkte hat, gewinnt.
 
-- **Fair:** Der Computer legt seinen Zug zufällig fest, bevor der Countdown
-  „Schnick, Schnack, Schnuck“ beginnt.
+- **Fair:** Der Computer legt seinen Zug fest, bevor der Countdown
+  „Schnick, Schnack, Schnuck“ beginnt. Er sieht deine Hand also nie vorher.
+- **Lernt dich kennen:** Der Computer merkt sich deine letzten 200 Züge und rät, was du
+  als Nächstes spielst (Markov-Kette). Dafür schaut er, was du früher in derselben
+  Situation gemacht hast, zum Beispiel nachdem du mit Stein gewonnen hast. Hat er dazu
+  zu wenig gesehen, fragt er gröber: was du nach Stein spielst, egal wie die Runde
+  ausging, und zuletzt, was du überhaupt am häufigsten spielst. Dann spielt er den Zug,
+  der gegen seinen Tipp gewinnt. Im Schnitt jede fünfte Runde würfelt er trotzdem, damit er nicht
+  durchschaubar wird, und am Anfang, solange er dich noch nicht kennt, sowieso.
+  Das Gedächtnis bleibt über mehrere Partien und liegt nur in deinem Browser
+  (`localStorage`), nicht auf dem Server. Am Ende einer Partie lässt es sich löschen.
 - **Mehrheit zählt:** Nach „Schnuck“ nimmt der Browser drei Bilder auf. Ein Zug gilt, wenn
   er auf mindestens zwei davon erkannt wird, sonst wird die Runde wiederholt.
 - **Sparsam:** Im Spiel gehen nur diese Bilder an den Server, nicht das laufende Video.
