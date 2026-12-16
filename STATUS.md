@@ -26,7 +26,10 @@ Gemergt mit Pull Request 3. Plan in `PLAN.md` unter „Ausbau: Lernender Compute
 - Startseite (gemergt mit Pull Request 4): zeigt, wie viele Züge
   der Computer kennt, mit „Vergessen“. Der Datenschutz-Absatz sagt, dass sich nur der
   Browser die Züge merkt. Im Browser mit Fake-Kamera geprüft (1280×800 und 375×667).
-- Noch offen: mit echter Webcam spielen
+- Mit echter Webcam gespielt (16.12.): alle drei Gesten erkannt. Daraus `docs/demo.gif`
+  für README, GitHub-Profil und Portfolio.
+- Vorschaubild beim Teilen des Demo-Links: `web/public/og.png`, Angaben in `web/index.html`.
+  Ändert sich die Adresse der Demo, dort mit ändern.
 
 ## Schere-Stein-Papier (Mi 16.12.)
 
