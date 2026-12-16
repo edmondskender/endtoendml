@@ -1,4 +1,5 @@
 // Ablauf einer Partie: welche Phase läuft und was als Nächstes kommt
+import { remember, type Memory } from "@/lib/bot"
 import {
   addPoint,
   bestDetection,
@@ -34,6 +35,7 @@ export type Match = {
   computer: Move // steht schon vor dem Countdown fest
   score: Score
   rounds: Round[]
+  memory: Memory // deine Züge über alle Partien, daraus lernt der Computer
 }
 
 export type Action =
@@ -44,20 +46,22 @@ export type Action =
   | { type: "hand"; hand: Hand | null }
   | { type: "failed"; message: string }
   | { type: "pause" }
+  | { type: "forget" }
 
-export function newMatch(computer: Move): Match {
+export function newMatch(computer: Move, memory: Memory = []): Match {
   return {
     phase: { name: "count", step: 0 },
     computer,
     score: { player: 0, computer: 0 },
     rounds: [],
+    memory,
   }
 }
 
 export function matchReducer(match: Match, action: Action): Match {
   switch (action.type) {
     case "restart":
-      return newMatch(action.computer)
+      return newMatch(action.computer, match.memory)
     case "next":
       if (matchWinner(match.score)) return { ...match, phase: { name: "over" } }
       return {
@@ -83,6 +87,7 @@ export function matchReducer(match: Match, action: Action): Match {
         phase: { name: "reveal", round, shot },
         score: addPoint(match.score, result),
         rounds: [...match.rounds, round],
+        memory: remember(match.memory, round),
       }
     }
     case "failed":
@@ -91,6 +96,8 @@ export function matchReducer(match: Match, action: Action): Match {
       // nach dem letzten Punkt gibt es nichts mehr anzuhalten
       if (matchWinner(match.score)) return { ...match, phase: { name: "over" } }
       return { ...match, phase: { name: "paused" } }
+    case "forget":
+      return { ...match, memory: [] }
   }
 }
 

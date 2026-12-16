@@ -82,14 +82,44 @@ describe("matchReducer", () => {
     expect(match.score).toEqual({ player: 1, computer: 0 })
   })
 
-  test("eine neue Partie beginnt bei null", () => {
+  test("eine neue Partie beginnt bei null, das Gedächtnis bleibt", () => {
     const match = run(
       newMatch("rock"),
       { type: "hand", hand: hand("paper") },
       { type: "restart", computer: "paper" }
     )
 
-    expect(match).toEqual(newMatch("paper"))
+    expect(match).toEqual(
+      newMatch("paper", [{ player: "paper", result: "player" }])
+    )
+  })
+
+  test("merkt sich jede gespielte Runde, auch Unentschieden", () => {
+    const match = run(
+      newMatch("rock", [{ player: "scissors", result: "computer" }]),
+      { type: "hand", hand: hand("rock") },
+      { type: "next", computer: "paper" },
+      { type: "hand", hand: null },
+      { type: "next", computer: "paper" },
+      { type: "hand", hand: hand("rock") }
+    )
+
+    expect(match.memory).toEqual([
+      { player: "scissors", result: "computer" },
+      { player: "rock", result: "draw" },
+      { player: "rock", result: "computer" },
+    ])
+  })
+
+  test("vergessen leert nur das Gedächtnis", () => {
+    const match = run(
+      newMatch("rock"),
+      { type: "hand", hand: hand("paper") },
+      { type: "forget" }
+    )
+
+    expect(match.memory).toEqual([])
+    expect(match.score).toEqual({ player: 1, computer: 0 })
   })
 })
 

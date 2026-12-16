@@ -68,7 +68,7 @@ unverändert. Die Live-Erkennung mit Kästen bleibt als zweite Ansicht.
 | Spielende | Wer zuerst 3 Punkte hat |
 | Ablauf | Countdown „Schnick, Schnack, Schnuck“, danach etwa 3 Bilder an `/predict`, die Mehrheit zählt |
 | Ungültig | Keine, unklare oder andere Geste: Runde wird wiederholt |
-| Fairness | Der Computer legt seinen Zug vor dem Countdown zufällig fest |
+| Fairness | Der Computer legt seinen Zug vor dem Countdown fest. Seit 16.12.2026 lernt er dabei aus deinen bisherigen Zügen (siehe „Lernender Computer“) |
 | Datenschutz | Im Spiel gehen nur nach dem Countdown Bilder an den Server |
 | Technik | React, TypeScript, Vite, Tailwind, shadcn/ui in `web/` |
 | Design | Geteilter Bildschirm, jede Hälfte nimmt beim Aufdecken das Material ihrer Geste an |
@@ -83,3 +83,15 @@ unverändert. Die Live-Erkennung mit Kästen bleibt als zweite Ansicht.
 | 5 | Spieloberfläche | Eine ganze Partie ist spielbar, auch am Handy |
 | 6 | Auslieferung | Image und CI bauen das Frontend mit, Tests grün |
 | 7 | Abschluss | Webcam-Test, README, Merge auf `main`, Demo ist live |
+
+## Ausbau: Lernender Computer (16.12.2026)
+
+Statt rein zufällig sagt der Computer deinen nächsten Zug voraus und spielt dagegen.
+
+| Bereich | Entscheidung |
+|---|---|
+| Vorhersage | Markov-Kette erster Ordnung: was du nach demselben Zug mit demselben Ausgang gespielt hast; zu selten (unter 2-mal) → nach demselben Zug → häufigster Zug insgesamt |
+| Zufall | In 20 % der Runden zufällig, ohne Daten immer zufällig |
+| Fairness | Zug steht weiter vor dem Countdown fest, nur vergangene Runden zählen |
+| Gedächtnis | Letzte 200 Runden, über Partien hinweg, im Browser (`localStorage`), löschbar |
+| Spielende | Bleibt bei 3 Punkten; gelernt wird über mehrere Partien statt durch längere Partien |
