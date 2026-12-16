@@ -9,7 +9,7 @@ myself finds hands in the webcam image and recognizes six gestures: 👍 `like`,
 
 **[Play the live demo](https://gesten-demo-38074801191.europe-west1.run.app)** (in German, needs a webcam) ·
 [Model on Hugging Face](https://huggingface.co/edmondskender/gesten-detektor) ·
-[Project page](https://edmondskender.netlify.app/work/rock-paper-scissors/)
+[Project page](https://edmondskender.de/work/rock-paper-scissors/)
 
 <p align="center">
   <a href="https://gesten-demo-38074801191.europe-west1.run.app"><img src="docs/demo.gif" alt="One round: scissors shown to the webcam beat the computer's paper" width="480"></a>
