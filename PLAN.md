@@ -90,7 +90,7 @@ Statt rein zufällig sagt der Computer deinen nächsten Zug voraus und spielt da
 
 | Bereich | Entscheidung |
 |---|---|
-| Vorhersage | Markov-Kette erster Ordnung: was du nach demselben Zug mit demselben Ausgang gespielt hast; zu selten (unter 2-mal) → nach demselben Zug → häufigster Zug insgesamt |
+| Vorhersage | Markov-Kette erster Ordnung. 1. Was hast du nach demselben Zug mit demselben Ausgang gespielt? 2. Zu wenig Beispiele (unter 2): was nach demselben Zug, egal wie die Runde ausging? 3. Immer noch zu wenig: dein häufigster Zug |
 | Zufall | In 20 % der Runden zufällig, ohne Daten immer zufällig |
 | Fairness | Zug steht weiter vor dem Countdown fest, nur vergangene Runden zählen |
 | Gedächtnis | Letzte 200 Runden, über Partien hinweg, im Browser (`localStorage`), löschbar |

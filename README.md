@@ -20,10 +20,13 @@ nicht gespeichert.
 
 - **Fair:** Der Computer legt seinen Zug fest, bevor der Countdown
   „Schnick, Schnack, Schnuck“ beginnt. Er sieht deine Hand also nie vorher.
-- **Lernt dich kennen:** Der Computer merkt sich deine letzten 200 Züge und sagt voraus,
-  was du als Nächstes spielst (Markov-Kette): zuerst nach demselben Zug mit demselben
-  Ausgang, bei zu wenig Daten nach demselben Zug, sonst nach deinem häufigsten Zug.
-  Er spielt den Zug, der die Vorhersage schlägt, in 20 % der Runden trotzdem zufällig.
+- **Lernt dich kennen:** Der Computer merkt sich deine letzten 200 Züge und rät, was du
+  als Nächstes spielst (Markov-Kette). Dafür schaut er, was du früher in derselben
+  Situation gemacht hast, zum Beispiel nachdem du mit Stein gewonnen hast. Hat er dazu
+  zu wenig gesehen, fragt er gröber: was du nach Stein spielst, egal wie die Runde
+  ausging, und zuletzt, was du überhaupt am häufigsten spielst. Dann spielt er den Zug,
+  der gegen seinen Tipp gewinnt. Jede fünfte Runde würfelt er trotzdem, damit er nicht
+  durchschaubar wird, und am Anfang, solange er dich noch nicht kennt, sowieso.
   Das Gedächtnis bleibt über mehrere Partien und liegt nur in deinem Browser
   (`localStorage`), nicht auf dem Server. Am Ende einer Partie lässt es sich löschen.
 - **Mehrheit zählt:** Nach „Schnuck“ nimmt der Browser drei Bilder auf. Ein Zug gilt, wenn
