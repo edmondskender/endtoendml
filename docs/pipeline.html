@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Von den Trainingsbildern bis zur Live-Demo</title>
+  <title>From training images to live demo</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,12 +67,12 @@
 </head>
 <body>
   <div class="frame">
-    <p class="eyebrow">Architektur · Handgesten-Erkennung</p>
-    <h1>Von den Trainingsbildern bis zur Live-Demo</h1>
+    <p class="eyebrow">Architecture · Hand gesture recognition</p>
+    <h1>From training images to live demo</h1>
     <div class="diagram-container">
       <svg viewBox="0 0 960 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pipeline-title pipeline-desc">
-        <title id="pipeline-title">Von den Trainingsbildern bis zur Live-Demo</title>
-        <desc id="pipeline-desc">Aus Gestenbildern entsteht ein geprüftes Modell, das in einem Docker-Image auf Google Cloud Run läuft und Webcam-Bilder aus dem Browser auswertet.</desc>
+        <title id="pipeline-title">From training images to live demo</title>
+        <desc id="pipeline-desc">Gesture images become a vetted model that runs in a Docker image on Google Cloud Run and evaluates webcam images from the browser.</desc>
         <defs>
           <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bfc0c0"/></marker>
           <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f08a59"/></marker>
@@ -83,9 +83,9 @@
 
         <!-- Bereiche -->
         <rect x="12" y="20" width="936" height="180" rx="8" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.12)" stroke-width="0.8"/>
-        <text x="28" y="47" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" fill="#f5f5f5"><tspan fill="#949eb2">1</tspan>  Modell trainieren und freigeben</text>
+        <text x="28" y="47" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" fill="#f5f5f5"><tspan fill="#949eb2">1</tspan>  Train and release the model</text>
         <rect x="12" y="264" width="936" height="180" rx="8" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.12)" stroke-width="0.8"/>
-        <text x="28" y="291" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" fill="#f5f5f5"><tspan fill="#949eb2">2</tspan>  Demo ausliefern</text>
+        <text x="28" y="291" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" fill="#f5f5f5"><tspan fill="#949eb2">2</tspan>  Ship the demo</text>
         <!-- Verbindungen -->
         <line x1="200" y1="124" x2="272" y2="124" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#arrow)"/>
         <line x1="444" y1="124" x2="516" y2="124" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#arrow)"/>
@@ -96,26 +96,26 @@
         <text x="480" y="112" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">ONNX</text>
         <path d="M 846,184 V 224 Q 846,232 838,232 H 366 Q 358,232 358,240 V 308" fill="none" stroke="#f08a59" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
         <rect x="538" y="206" width="128" height="16" rx="2" fill="#2d3142"/>
-        <text x="602" y="218" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#f08a59" text-anchor="middle">geprüftes Modell</text>
+        <text x="602" y="218" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#f08a59" text-anchor="middle">vetted model</text>
         <line x1="200" y1="368" x2="272" y2="368" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#arrow)"/>
         <rect x="216" y="344" width="40" height="16" rx="2" fill="#333747"/>
-        <text x="236" y="356" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">baut</text>
+        <text x="236" y="356" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">build</text>
         <line x1="444" y1="368" x2="516" y2="368" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#arrow)"/>
         <rect x="452" y="344" width="56" height="16" rx="2" fill="#333747"/>
-        <text x="480" y="356" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">Deploy</text>
+        <text x="480" y="356" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">deploy</text>
         <line x1="760" y1="356" x2="688" y2="356" stroke="#739fdf" stroke-width="1.4" marker-end="url(#arrow-link)"/>
         <rect x="704" y="332" width="40" height="16" rx="2" fill="#333747"/>
-        <text x="724" y="344" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#739fdf" text-anchor="middle">Bild</text>
+        <text x="724" y="344" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#739fdf" text-anchor="middle">image</text>
         <line x1="688" y1="380" x2="760" y2="380" stroke="#739fdf" stroke-width="1.4" marker-end="url(#arrow-link)"/>
         <rect x="700" y="388" width="48" height="16" rx="2" fill="#333747"/>
-        <text x="724" y="400" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#739fdf" text-anchor="middle">Geste</text>
+        <text x="724" y="400" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#739fdf" text-anchor="middle">result</text>
         <!-- Bausteine -->
         <rect x="28" y="64" width="172" height="120" rx="6" fill="#2d3142"/>
         <rect x="28" y="64" width="172" height="120" rx="6" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
         <g aria-hidden="true" transform="translate(100,78) scale(1.1667)" fill="none" stroke="#f5f5f5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /> <path d="M4 6v6a8 3 0 0 0 16 0v-6" /> <path d="M4 12v6a8 3 0 0 0 16 0v-6" /></g>
-        <text x="114" y="132" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" fill="#f5f5f5" text-anchor="middle">Gestenbilder</text>
-        <text x="114" y="152" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">HaGRID-Stichprobe</text>
-        <text x="114" y="170" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">10.539 Bilder</text>
+        <text x="114" y="132" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" fill="#f5f5f5" text-anchor="middle">Gesture images</text>
+        <text x="114" y="152" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">HaGRID sample</text>
+        <text x="114" y="170" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">10,539 images</text>
         <rect x="272" y="64" width="172" height="120" rx="6" fill="#2d3142"/>
         <rect x="272" y="64" width="172" height="120" rx="6" fill="rgba(245,245,245,0.07)" stroke="#bfc0c0" stroke-width="1"/>
         <g aria-hidden="true" transform="translate(344,78) scale(1.1667)" fill="none" stroke="#f5f5f5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l16 0" /> <path d="M4 15l4 -6l4 2l4 -5l4 4" /></g>
@@ -126,25 +126,25 @@
         <rect x="516" y="64" width="172" height="120" rx="6" fill="rgba(245,245,245,0.07)" stroke="#bfc0c0" stroke-width="1"/>
         <g aria-hidden="true" transform="translate(588,78) scale(1.1667)" fill="none" stroke="#f5f5f5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M9 14.2L7.5 21l4.5 -2.5l4.5 2.5l-1.5 -6.8"/></g>
         <text x="602" y="132" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" fill="#f5f5f5" text-anchor="middle">Model Registry</text>
-        <text x="602" y="152" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">mAP@0.5 ≥ 0,40</text>
-        <text x="602" y="170" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">Latenz &lt; 300 ms</text>
+        <text x="602" y="152" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">mAP@0.5 ≥ 0.40</text>
+        <text x="602" y="170" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">Latency &lt; 300 ms</text>
         <rect x="760" y="64" width="172" height="120" rx="6" fill="#2d3142"/>
         <rect x="760" y="64" width="172" height="120" rx="6" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
         <g aria-hidden="true" transform="translate(832,78) scale(1.1667)" fill="none" stroke="#f5f5f5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M3.6 9h16.8" /> <path d="M3.6 15h16.8" /> <path d="M11.5 3a17 17 0 0 0 0 18" /> <path d="M12.5 3a17 17 0 0 1 0 18" /></g>
         <text x="846" y="132" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" fill="#f5f5f5" text-anchor="middle">Hugging Face</text>
-        <text x="846" y="152" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">Modell öffentlich</text>
+        <text x="846" y="152" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">Public model</text>
         <text x="846" y="170" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">CC BY-SA 4.0</text>
         <rect x="28" y="308" width="172" height="120" rx="6" fill="#2d3142"/>
         <rect x="28" y="308" width="172" height="120" rx="6" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
         <g aria-hidden="true" transform="translate(100,322) scale(1.1667)" fill="none" stroke="#f5f5f5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8.04l-12.122 12.124a2.857 2.857 0 1 1 -4.041 -4.04l12.122 -12.124" /> <path d="M7 13h8" /> <path d="M19 15l1.5 1.6a2 2 0 1 1 -3 0l1.5 -1.6" /> <path d="M15 3l6 6" /></g>
         <text x="114" y="376" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" fill="#f5f5f5" text-anchor="middle">GitHub Actions</text>
-        <text x="114" y="396" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">Tests + Deploy</text>
-        <text x="114" y="414" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">bei jedem Push</text>
+        <text x="114" y="396" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">Tests + deploy</text>
+        <text x="114" y="414" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">on push to main</text>
         <rect x="272" y="308" width="172" height="120" rx="6" fill="#2d3142"/>
         <rect x="272" y="308" width="172" height="120" rx="6" fill="rgba(245,245,245,0.07)" stroke="#bfc0c0" stroke-width="1"/>
         <g aria-hidden="true" transform="translate(344,322) scale(1.1667)" fill="none" stroke="#f5f5f5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" /> <path d="M12 12l8 -4.5" /> <path d="M12 12l0 9" /> <path d="M12 12l-8 -4.5" /> <path d="M16 5.25l-8 4.5" /></g>
-        <text x="358" y="376" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" fill="#f5f5f5" text-anchor="middle">Docker-Image</text>
-        <text x="358" y="396" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">API + Modell</text>
+        <text x="358" y="376" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" fill="#f5f5f5" text-anchor="middle">Docker image</text>
+        <text x="358" y="396" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">API + model</text>
         <text x="358" y="414" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">Artifact Registry</text>
         <rect x="516" y="308" width="172" height="120" rx="6" fill="#2d3142"/>
         <rect x="516" y="308" width="172" height="120" rx="6" fill="rgba(240,138,89,0.10)" stroke="#f08a59" stroke-width="1.4"/>
@@ -158,14 +158,14 @@
         <g aria-hidden="true" transform="translate(834,324)" fill="none" stroke="#f5f5f5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3"/></g>
         <path d="M 830,328 V 320 H 838 M 854,320 H 862 V 328 M 862,344 V 352 H 854 M 838,352 H 830 V 344" fill="none" stroke="#739fdf" stroke-width="1.6"/>
         <text x="846" y="376" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" fill="#f5f5f5" text-anchor="middle">Browser</text>
-        <text x="846" y="396" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">Webcam live</text>
-        <text x="846" y="414" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">~3 Bilder/s</text>
+        <text x="846" y="396" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">Live webcam</text>
+        <text x="846" y="414" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" fill="#bfc0c0" text-anchor="middle">~3 images/s</text>
         <!-- Legende -->
         <line x1="28" y1="464" x2="932" y2="464" stroke="rgba(245,245,245,0.12)" stroke-width="0.8"/>
         <line x1="28" y1="488" x2="56" y2="488" stroke="#f08a59" stroke-width="1.6"/>
-        <text x="64" y="492" font-family="'Geist', system-ui, sans-serif" font-size="11" fill="#bfc0c0">freigegebenes Modell</text>
+        <text x="64" y="492" font-family="'Geist', system-ui, sans-serif" font-size="11" fill="#bfc0c0">released model</text>
         <line x1="272" y1="488" x2="300" y2="488" stroke="#bfc0c0" stroke-width="1.6"/>
-        <text x="308" y="492" font-family="'Geist', system-ui, sans-serif" font-size="11" fill="#bfc0c0">nächster Schritt</text>
+        <text x="308" y="492" font-family="'Geist', system-ui, sans-serif" font-size="11" fill="#bfc0c0">next step</text>
         <line x1="476" y1="488" x2="504" y2="488" stroke="#739fdf" stroke-width="1.6"/>
         <text x="512" y="492" font-family="'Geist', system-ui, sans-serif" font-size="11" fill="#bfc0c0">HTTPS, live</text>
 
