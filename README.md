@@ -25,7 +25,7 @@ nicht gespeichert.
   Situation gemacht hast, zum Beispiel nachdem du mit Stein gewonnen hast. Hat er dazu
   zu wenig gesehen, fragt er gröber: was du nach Stein spielst, egal wie die Runde
   ausging, und zuletzt, was du überhaupt am häufigsten spielst. Dann spielt er den Zug,
-  der gegen seinen Tipp gewinnt. Jede fünfte Runde würfelt er trotzdem, damit er nicht
+  der gegen seinen Tipp gewinnt. Im Schnitt jede fünfte Runde würfelt er trotzdem, damit er nicht
   durchschaubar wird, und am Anfang, solange er dich noch nicht kennt, sowieso.
   Das Gedächtnis bleibt über mehrere Partien und liegt nur in deinem Browser
   (`localStorage`), nicht auf dem Server. Am Ende einer Partie lässt es sich löschen.
