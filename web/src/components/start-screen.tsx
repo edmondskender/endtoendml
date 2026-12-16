@@ -1,7 +1,10 @@
+import { useState } from "react"
+
 import { Credits } from "@/components/credits"
 import { MATERIALS, MOVE_NAMES, MoveShape } from "@/components/move-shape"
 import { Button } from "@/components/ui/button"
 import type { Move } from "@/lib/game"
+import { loadMemory, saveMemory } from "@/lib/memory"
 import { cn } from "@/lib/utils"
 
 const GESTURES: [Move, string][] = [
@@ -23,6 +26,13 @@ export function StartScreen({
   onPlay,
   onShowLive,
 }: StartScreenProps) {
+  const [memory, setMemory] = useState(() => loadMemory())
+
+  function forget() {
+    saveMemory([])
+    setMemory([])
+  }
+
   return (
     <main className="grid min-h-dvh landscape:grid-cols-2">
       <section className="flex flex-col justify-between gap-6 bg-blotter px-5 pt-7 pb-5 landscape:px-[5vw] landscape:pt-[6dvh]">
@@ -50,6 +60,25 @@ export function StartScreen({
               Live-Erkennung ansehen
             </Button>
           </div>
+          <p className="max-w-[44ch]">
+            {memory.length === 0 ? (
+              "Der Computer lernt mit jeder Runde, wie du spielst."
+            ) : (
+              <>
+                <strong>Willkommen zurück.</strong> Der Computer kennt schon{" "}
+                {memory.length === 1 ? "einen Zug" : `${memory.length} Züge`}{" "}
+                von dir.{" "}
+                <Button
+                  variant="quiet"
+                  className="h-auto p-0 text-base"
+                  disabled={starting}
+                  onClick={forget}
+                >
+                  Vergessen
+                </Button>
+              </>
+            )}
+          </p>
           {error && (
             <p role="alert" className="max-w-[44ch] text-lg font-bold">
               {error}
@@ -57,7 +86,8 @@ export function StartScreen({
           )}
           <p className="max-w-[44ch]">
             Nach jedem Countdown gehen bis zu drei Bilder zur Erkennung an den
-            Server. Gespeichert wird keins davon.
+            Server. Gespeichert wird keins davon. Deine Züge merkt sich nur dein
+            Browser.
           </p>
         </div>
         <Credits />
