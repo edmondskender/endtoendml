@@ -10,7 +10,9 @@ im Webcam-Bild und erkennt sechs Gesten: 👍 `like`, 👎 `dislike`, ✌️ `pe
 **[Live-Demo öffnen](https://gesten-demo-38074801191.europe-west1.run.app)** ·
 [Modell auf Hugging Face](https://huggingface.co/edmondskender/gesten-detektor)
 
-[![Eine Runde: Schere vor der Webcam schlägt das Papier des Computers](docs/demo.gif)](https://gesten-demo-38074801191.europe-west1.run.app)
+<p align="center">
+  <a href="https://gesten-demo-38074801191.europe-west1.run.app"><img src="docs/demo.gif" alt="Eine Runde: Schere vor der Webcam schlägt das Papier des Computers" width="480"></a>
+</p>
 
 Nach einer Pause kann der erste Aufruf etwas länger dauern, weil der Server erst
 startet. Webcam-Bilder werden nur zur Erkennung an den Server geschickt und dort
