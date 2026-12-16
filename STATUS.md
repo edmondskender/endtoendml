@@ -23,7 +23,7 @@ Gemergt mit Pull Request 3. Plan in `PLAN.md` unter „Ausbau: Lernender Compute
 - Simulation (3000 Durchläufe, Anteil gewonnener Runden des Computers nach 20 Runden):
   gegen Zufall 34 %, gegen „immer Stein“ 81 %, gegen „Sieg bleiben, Niederlage wechseln“
   41 %, nach 50 Runden 62 %.
-- Startseite (Branch `startseite-gedaechtnis`, noch nicht gemergt): zeigt, wie viele Züge
+- Startseite (gemergt mit Pull Request 4): zeigt, wie viele Züge
   der Computer kennt, mit „Vergessen“. Der Datenschutz-Absatz sagt, dass sich nur der
   Browser die Züge merkt. Im Browser mit Fake-Kamera geprüft (1280×800 und 375×667).
 - Noch offen: mit echter Webcam spielen
