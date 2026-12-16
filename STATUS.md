@@ -12,8 +12,7 @@ Notizen zum Uni-Server liegen nur lokal in `SERVER.local.md`.
 
 ## Lernender Computer (Mi 16.12.)
 
-Branch `claude/eager-ride-1q9wnc`, Pull Request offen. Plan in `PLAN.md` unter
-„Ausbau: Lernender Computer“.
+Gemergt mit Pull Request 3. Plan in `PLAN.md` unter „Ausbau: Lernender Computer“.
 
 - `web/src/lib/bot.ts`: Vorhersage per Markov-Kette, 20 % Zufall
 - `web/src/lib/memory.ts`: letzte 200 Runden in `localStorage`, Fehler werden abgefangen
@@ -24,6 +23,9 @@ Branch `claude/eager-ride-1q9wnc`, Pull Request offen. Plan in `PLAN.md` unter
 - Simulation (3000 Durchläufe, Anteil gewonnener Runden des Computers nach 20 Runden):
   gegen Zufall 34 %, gegen „immer Stein“ 81 %, gegen „Sieg bleiben, Niederlage wechseln“
   41 %, nach 50 Runden 62 %.
+- Startseite (Branch `startseite-gedaechtnis`, noch nicht gemergt): zeigt, wie viele Züge
+  der Computer kennt, mit „Vergessen“. Der Datenschutz-Absatz sagt, dass sich nur der
+  Browser die Züge merkt. Im Browser mit Fake-Kamera geprüft (1280×800 und 375×667).
 - Noch offen: mit echter Webcam spielen
 
 ## Schere-Stein-Papier (Mi 16.12.)
