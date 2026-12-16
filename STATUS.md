@@ -30,6 +30,8 @@ Gemergt mit Pull Request 3. Plan in `PLAN.md` unter „Ausbau: Lernender Compute
   für README, GitHub-Profil und Portfolio.
 - Vorschaubild beim Teilen des Demo-Links: `web/public/og.png`, Angaben in `web/index.html`.
   Ändert sich die Adresse der Demo, dort mit ändern.
+- README und Architekturbild (`docs/pipeline.html`, `docs/pipeline.png`) sind auf Englisch,
+  passend zu GitHub-Profil und Portfolio. Demo und übrige Doku bleiben deutsch.
 
 ## Schere-Stein-Papier (Mi 16.12.)
 
